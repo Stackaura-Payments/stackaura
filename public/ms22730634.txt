@@ -1,5 +1,0 @@
-﻿{
-  "Description": "Domain ownership verification file for Microsoft 365 - place in the website root",
-  "Domain": "stackaura.co.za",
-  "Id": "360b8459-abf2-464a-ab8a-c2174ae0b6e4"
-}
