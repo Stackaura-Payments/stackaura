@@ -1368,7 +1368,7 @@ export default function ShopifyEmbeddedShell({
     </button>
   );
 
-  const overviewContent = (
+  const advancedContent = (
     <section className="grid gap-6 xl:grid-cols-[1.35fr_0.95fr]">
       <div className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-2">
@@ -1432,7 +1432,7 @@ export default function ShopifyEmbeddedShell({
                     Scopes
                   </dt>
                   <dd className="mt-1 flex flex-wrap gap-2">
-                    {(connection?.scopes ?? ["read_products", "read_orders"]).map((scope) => (
+                    {(connection?.scopes ?? []).map((scope) => (
                       <span
                         key={scope}
                         className="rounded-full border border-[#dbe3df] bg-[#f9fbf8] px-2.5 py-1 text-xs font-medium text-[#405e50]"
@@ -1612,13 +1612,13 @@ export default function ShopifyEmbeddedShell({
 
         <SectionCard
           title="Next actions"
-          description="Primary setup paths we can layer in next without leaving Shopify Admin."
+          description="Store management shortcuts."
         >
           <div className="grid gap-3 md:grid-cols-3">
             <ActionLink
               href={`${settingsHref}#payments`}
-              title="Connect payments"
-              description="Prepare the embedded settings area for future payment gateway setup."
+              title="Payment readiness"
+              description="Review the pending checkout integration and activation requirements."
             />
             <ActionLink
               href={`${settingsHref}#support`}
@@ -1628,7 +1628,7 @@ export default function ShopifyEmbeddedShell({
             <ActionLink
               href={settingsHref}
               title="Open settings"
-              description="Review store connection details, webhook management, and upcoming configuration areas."
+              description="Manage your store preferences and advanced connection settings."
             />
           </div>
         </SectionCard>
@@ -1699,93 +1699,64 @@ export default function ShopifyEmbeddedShell({
     </section>
   );
 
+  const setupSteps = [
+    { title: "Connect your Shopify store", complete: Boolean(connection?.connected), detail: connection?.connected ? "Your store connection is confirmed." : "Refresh your connection to continue. If this persists, open advanced settings.", href: `${settingsHref}#advanced`, action: "Connection settings" },
+    { title: "Enable Stackaura at checkout", complete: false, detail: "Pending Shopify Payments Partner approval and payment integration. Activation is not available yet.", href: `${settingsHref}#payments`, action: "View readiness" },
+    { title: "Complete a test payment", complete: false, detail: "Available after the checkout integration is ready. A successful test payment must be confirmed before launch.", href: `${homeHref}#payments`, action: "View payment dashboard" },
+  ];
+  const completedSteps = setupSteps.filter((step) => step.complete).length;
+  const overviewContent = (
+    <section className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <SectionCard title="Get ready to accept payments" description={`${completedSteps} of ${setupSteps.length} setup milestones complete`}>
+          <progress aria-label="Payment setup progress" value={completedSteps} max={setupSteps.length} className="mb-5 h-2 w-full accent-[#217a64]" />
+          <ol className="divide-y divide-[#dbe3df]">
+            {setupSteps.map((step, index) => (
+              <li key={step.title} className="flex gap-4 py-5 first:pt-0">
+                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e7f2ec] font-semibold text-[#217a64]">{step.complete ? "✓" : index + 1}</span>
+                <div>
+                  <h3 className="font-semibold">{step.title} <span className="ml-2 text-xs font-normal text-[#59706c]">{step.complete ? "Complete" : "Pending"}</span></h3>
+                  <p className="mt-2 text-sm leading-6 text-[#59706c]">{step.detail}</p>
+                  {!step.complete && <Link href={step.href} className="mt-2 inline-flex items-center text-sm font-medium text-[#217a64] underline">{step.action}</Link>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </SectionCard>
+        <SectionCard title="Your store" description={store?.name || "Store information"}>
+          <StatusPill tone={connection?.connected ? "success" : "neutral"}>{connection?.connected ? "Store connected" : "Connection needs attention"}</StatusPill>
+          <p className="mt-4 break-words text-sm text-[#59706c]">{connection?.shopDomain || embeddedContext.shopParam || "Store details unavailable"}</p>
+          <p className="mt-4 text-sm leading-6 text-[#59706c]">Follow the setup milestones to prepare for Stackaura payments. Checkout payment activation is pending.</p>
+          <Link href={settingsHref} className="mt-5 inline-flex items-center font-medium text-[#217a64] underline">Manage store settings</Link>
+        </SectionCard>
+      </div>
+      <SectionCard id="payments" title="Payment dashboard" description="Stackaura payments through Shopify checkout.">
+        <StatusPill tone="neutral">Payments pending</StatusPill>
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          {["Payment volume", "Successful payments", "Refunds"].map((label) => (
+            <div key={label} className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] p-5">
+              <h3 className="text-sm text-[#59706c]">{label}</h3>
+              <p className="mt-3 text-xl font-semibold">Not available</p>
+              <p className="mt-2 text-xs text-[#59706c]">Awaiting payment integration</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 rounded-lg border border-dashed border-[#b9cbc3] p-6">
+          <h3 className="font-semibold">Payment history is not available yet</h3>
+          <p className="mt-2 text-sm leading-6 text-[#59706c]">Transactions will appear here once the approved Shopify payments integration is connected. Your current store connection does not enable Stackaura at checkout.</p>
+          <Link href={`${settingsHref}#payments`} className="mt-4 inline-flex items-center text-sm font-medium text-[#217a64] underline">View payment readiness</Link>
+        </div>
+      </SectionCard>
+    </section>
+  );
+
   const settingsContent = (
     <section className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
       <div className="space-y-6">
-        <SectionCard title="Store connection details" description="Embedded install metadata and current Shopify store identity.">
-          <dl className="grid gap-4 text-sm text-[#243b53] sm:grid-cols-2">
-            <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
-                Connected shop
-              </dt>
-              <dd className="mt-1 font-medium text-[#0d1b20]">
-                {connection?.shopDomain || embeddedContext.shopParam || "Unknown"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
-                Status
-              </dt>
-              <dd className="mt-1">
-                <StatusPill tone={connection?.connected ? "success" : "neutral"}>
-                  {connection?.connected ? "Connected" : "Disconnected"}
-                </StatusPill>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
-                Installed at
-              </dt>
-              <dd className="mt-1">{formatTimestamp(connection?.installedAt)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
-                Updated at
-              </dt>
-              <dd className="mt-1">{formatTimestamp(connection?.updatedAt)}</dd>
-            </div>
-            <div className="sm:col-span-2">
-              <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
-                Scopes
-              </dt>
-              <dd className="mt-2 flex flex-wrap gap-2">
-                {(connection?.scopes ?? ["read_products", "read_orders"]).map((scope) => (
-                  <span
-                    key={scope}
-                    className="rounded-full border border-[#dbe3df] bg-[#f9fbf8] px-2.5 py-1 text-xs font-medium text-[#405e50]"
-                  >
-                    {scope}
-                  </span>
-                ))}
-              </dd>
-            </div>
-            <div className="sm:col-span-2">
-              <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
-                Auth mode
-              </dt>
-              <dd className="mt-1">{connection?.authMode || "Not available"}</dd>
-            </div>
-          </dl>
+        <SectionCard title="Your store" description="Manage your store preferences and optional storefront support.">
+          <p className="text-sm text-[#59706c]">{store?.name || connection?.shopDomain || "Store details unavailable"}</p>
+          <Link href={`${settingsHref}#payments`} className="mt-4 inline-flex items-center font-medium text-[#217a64] underline">View payment readiness</Link>
         </SectionCard>
-
-        <SectionCard title="Webhooks" description="Maintain the current MVP webhook coverage for this Shopify install." action={registerButton}>
-          <div className="space-y-4">
-            <p className="text-sm text-[#59706c]">
-              The current MVP registers only <span className="font-medium text-[#0d1b20]">app/uninstalled</span>.
-            </p>
-            <p className="text-sm text-[#59706c]">
-              Callback URL: <span className="font-medium text-[#0d1b20] break-all">{status?.webhooks.callbackUrl || "Not available"}</span>
-            </p>
-            {activeTopics.length ? (
-              <ul className="space-y-2 text-sm text-[#243b53]">
-                {activeTopics.map((topic) => (
-                  <li key={topic} className="rounded-xl border border-[#dbe3df] px-3 py-3">
-                    {topic}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyPanel message="No active webhook topics are registered for the current callback URL yet." />
-            )}
-            <div className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-4 text-sm text-[#59706c]">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
-                Last registration result
-              </p>
-              <p className="mt-2">{webhookStatus || "No webhook registration has been attempted in this session yet."}</p>
-            </div>
-          </div>
-        </SectionCard>
-
         <SectionCard
           id="support"
           title="Support Agent"
@@ -2531,10 +2502,15 @@ export default function ShopifyEmbeddedShell({
           </div>
         </SectionCard>
 
-        <SectionCard id="payments" title="Payments" description="Future gateway onboarding will live here inside Shopify Admin.">
-          <EmptyPanel message="PayFast / Ozow Shopify integration coming next." />
+        <SectionCard id="payments" title="Payment readiness" description="Pending Shopify payments integration.">
+          <StatusPill tone="neutral">Payments pending</StatusPill>
+          <p className="mt-4 text-sm leading-6 text-[#59706c]">Stackaura is connected to your store. Accepting payments at Shopify checkout still requires Shopify Payments Partner approval, a payment integration, and a successful checkout test. Payment activation is not available yet.</p>
         </SectionCard>
-        <DiagnosticsPanel debug={debug} />
+        <details id="advanced" className="rounded-xl border border-[#dbe3df] bg-white p-5">
+          <summary className="cursor-pointer font-semibold text-[#0d1b20]">Advanced settings</summary>
+          <p className="my-4 text-sm text-[#59706c]">Store permissions, authentication status, webhooks, product diagnostics, and connection troubleshooting.</p>
+          {advancedContent}
+        </details>
       </div>
     </section>
   );
@@ -2549,17 +2525,17 @@ export default function ShopifyEmbeddedShell({
                 Stackaura / Shopify
               </p>
               <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                {view === "home" ? "Your store. Connected." : "Your store. Your settings."}
+                {view === "home" ? "Welcome to Stackaura." : "Your store. Your settings."}
               </h1>
               <p className="mt-3 text-sm leading-6 text-[#c9d5d2]">
                 {view === "home"
-                  ? "Monitor your store connection, products, and webhook activity in one place."
+                  ? "Prepare your store for payments and follow your setup progress."
                   : "Manage your Shopify connection, webhooks, and storefront support."}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               {refreshButton}
-              {registerButton}
+              {view === "settings" ? registerButton : null}
             </div>
           </div>
 
@@ -2573,7 +2549,7 @@ export default function ShopifyEmbeddedShell({
                   : "border border-[#526b62] text-[#dce9e2] hover:bg-[#20332f]"
               }`}
             >
-              Overview
+              Home
             </Link>
             <Link
               href={settingsHref}
