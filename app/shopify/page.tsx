@@ -24,12 +24,6 @@ export default async function ShopifyPage({
   const initialShop = typeof resolvedSearchParams.shop === "string" ? resolvedSearchParams.shop : "";
   const initialHost = typeof resolvedSearchParams.host === "string" ? resolvedSearchParams.host : "";
 
-  console.info("[ShopifyPage] incoming search params", {
-    shop: initialShop || null,
-    host: initialHost || null,
-    allSearchParams: resolvedSearchParams,
-  });
-
   return (
     <>
       <ShopifyEmbeddedShell
