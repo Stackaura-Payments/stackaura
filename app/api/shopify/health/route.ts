@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { buildServerApiUrl } from "@/app/lib/server-api";
 
+export const maxDuration = 60;
+
 export async function GET() {
   let res: Response;
   try {
     res = await fetch(buildServerApiUrl("/shopify/health"), {
       method: "GET",
       cache: "no-store",
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(50000),
     });
   } catch {
     return NextResponse.json(
