@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { buildServerApiUrl } from "@/app/lib/server-api";
 
+export const maxDuration = 60;
+
 function readAuthHeader(req: NextRequest) {
   return req.headers.get("authorization") ?? req.headers.get("Authorization");
 }
@@ -43,7 +45,7 @@ export async function GET(req: NextRequest) {
       method: "GET",
       headers,
       cache: "no-store",
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(50000),
     });
   } catch {
     return NextResponse.json(

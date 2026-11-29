@@ -714,19 +714,12 @@ export default function ShopifyEmbeddedShell({
     if (typeof window === "undefined") return;
 
     const nextDebug = {
-      currentUrl: window.location.href,
+      currentUrl: `${window.location.origin}${window.location.pathname}`,
       shopParam: embeddedContext.shopParam,
       hostParam: embeddedContext.hostParam,
       embeddedFrame: window.top !== window.self,
       apiKeyPresent: Boolean(apiKey),
     };
-
-    console.info("[ShopifyEmbeddedShell] first render", {
-      url: nextDebug.currentUrl,
-      query: Object.fromEntries(new URL(window.location.href).searchParams.entries()),
-      apiKeyPresent: nextDebug.apiKeyPresent,
-      embeddedFrame: nextDebug.embeddedFrame,
-    });
 
     updateDebug(nextDebug);
   }, [apiKey, embeddedContext.hostParam, embeddedContext.shopParam, updateDebug]);
@@ -746,10 +739,6 @@ export default function ShopifyEmbeddedShell({
     }
 
     window.history.replaceState(window.history.state, "", normalizedUrl);
-    console.info("[ShopifyEmbeddedShell] normalized embedded route URL", {
-      from: currentUrl,
-      to: normalizedUrl,
-    });
   }, [initialHost, initialShop]);
 
   const getShopifySessionToken = useCallback(async () => {
