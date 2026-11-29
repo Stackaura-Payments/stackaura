@@ -2,6 +2,42 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.shopify-embedded-shell {
+  --shopify-page: #e7f2ec;
+  --shopify-surface: #ffffff;
+  --shopify-inset: #f9fbf8;
+  --shopify-text: #0d1b20;
+  --shopify-secondary: #243b53;
+  --shopify-muted: #59706c;
+  --shopify-border: #dbe3df;
+  --shopify-border-strong: #b9cbc3;
+  --shopify-link: #217a64;
+  --shopify-success-bg: #effaf4;
+  --shopify-success-border: #b8e6d1;
+  --shopify-success-text: #127153;
+  --shopify-accent-bg: #f7f8ff;
+  --shopify-accent-border: #d7def7;
+  color-scheme: light;
+}
+
+.dark .shopify-embedded-shell {
+  --shopify-page: #071714;
+  --shopify-surface: #10231f;
+  --shopify-inset: #172d27;
+  --shopify-text: #f0f7f3;
+  --shopify-secondary: #d8e8e0;
+  --shopify-muted: #b6cbc0;
+  --shopify-border: #314b40;
+  --shopify-border-strong: #557265;
+  --shopify-link: #9ce0bd;
+  --shopify-success-bg: #153b2c;
+  --shopify-success-border: #347357;
+  --shopify-success-text: #a7e8bc;
+  --shopify-accent-bg: #252539;
+  --shopify-accent-border: #51536c;
+  color-scheme: dark;
+}
+
 :root {
   --background: #dbe8ee;
   --foreground: #0a2540;
