@@ -466,12 +466,12 @@ function SectionCard({
   return (
     <section
       id={id}
-      className="scroll-mt-6 rounded-xl border border-[#dbe3df] bg-white px-5 py-5 shadow-none"
+      className="scroll-mt-6 rounded-xl border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-5 py-5 shadow-none"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-[#0d1b20]">{title}</h2>
-          {description ? <p className="mt-1 text-sm text-[#59706c]">{description}</p> : null}
+          <h2 className="text-base font-semibold text-[var(--shopify-text)]">{title}</h2>
+          {description ? <p className="mt-1 text-sm text-[var(--shopify-muted)]">{description}</p> : null}
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
@@ -489,8 +489,8 @@ function StatusPill({
 }) {
   const toneClass =
     tone === "success"
-      ? "border-[#b8e6d1] bg-[#effaf4] text-[#127153]"
-      : "border-[#dbe3df] bg-[#f9fbf8] text-[#405e50]";
+      ? "border-[var(--shopify-success-border)] bg-[var(--shopify-success-bg)] text-[var(--shopify-success-text)]"
+      : "border-[var(--shopify-border)] bg-[var(--shopify-inset)] text-[var(--shopify-secondary)]";
 
   return (
     <span
@@ -513,80 +513,80 @@ function ActionLink({
   return (
     <Link
       href={href}
-      className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-4 transition hover:border-[#b9cbc3] hover:bg-white"
+      className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-4 transition hover:border-[var(--shopify-border-strong)] hover:bg-[var(--shopify-surface)]"
     >
-      <p className="text-sm font-semibold text-[#0d1b20]">{title}</p>
-      <p className="mt-2 text-sm leading-6 text-[#59706c]">{description}</p>
+      <p className="text-sm font-semibold text-[var(--shopify-text)]">{title}</p>
+      <p className="mt-2 text-sm leading-6 text-[var(--shopify-muted)]">{description}</p>
     </Link>
   );
 }
 
 function DiagnosticsPanel({ debug }: { debug: DebugState }) {
   return (
-    <details className="group rounded-xl border border-[#dbe3df] bg-white px-5 py-5 shadow-none">
+    <details className="group rounded-xl border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-5 py-5 shadow-none">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-[#0d1b20]">Developer diagnostics</h2>
-          <p className="mt-1 text-sm text-[#59706c]">
+          <h2 className="text-base font-semibold text-[var(--shopify-text)]">Developer diagnostics</h2>
+          <p className="mt-1 text-sm text-[var(--shopify-muted)]">
             Embedded context and the most recent auth and backend status details.
           </p>
         </div>
-        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#59706c] group-open:hidden">
+        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--shopify-muted)] group-open:hidden">
           Expand
         </span>
-        <span className="hidden text-xs font-semibold uppercase tracking-[0.14em] text-[#59706c] group-open:inline">
+        <span className="hidden text-xs font-semibold uppercase tracking-[0.14em] text-[var(--shopify-muted)] group-open:inline">
           Collapse
         </span>
       </summary>
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+        <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
             Request context
           </p>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm text-[#243b53]">
-            <dt className="text-[#59706c]">Current URL</dt>
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm text-[var(--shopify-secondary)]">
+            <dt className="text-[var(--shopify-muted)]">Current URL</dt>
             <dd className="break-all font-mono text-xs">{debug.currentUrl || "Waiting for client render"}</dd>
-            <dt className="text-[#59706c]">shop</dt>
+            <dt className="text-[var(--shopify-muted)]">shop</dt>
             <dd className="break-all">{debug.shopParam || "(missing)"}</dd>
-            <dt className="text-[#59706c]">host</dt>
+            <dt className="text-[var(--shopify-muted)]">host</dt>
             <dd className="break-all">{debug.hostParam || "(missing)"}</dd>
-            <dt className="text-[#59706c]">embedded</dt>
+            <dt className="text-[var(--shopify-muted)]">embedded</dt>
             <dd>{formatBoolean(debug.embeddedFrame)}</dd>
-            <dt className="text-[#59706c]">apiKey</dt>
+            <dt className="text-[var(--shopify-muted)]">apiKey</dt>
             <dd>{formatBoolean(debug.apiKeyPresent)}</dd>
           </dl>
         </div>
-        <div className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+        <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
             Lifecycle status
           </p>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm text-[#243b53]">
-            <dt className="text-[#59706c]">App Bridge</dt>
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm text-[var(--shopify-secondary)]">
+            <dt className="text-[var(--shopify-muted)]">App Bridge</dt>
             <dd>{debug.appBridgeInitStatus}</dd>
-            <dt className="text-[#59706c]">Token status</dt>
+            <dt className="text-[var(--shopify-muted)]">Token status</dt>
             <dd>{debug.sessionTokenStatus}</dd>
-            <dt className="text-[#59706c]">Token result</dt>
+            <dt className="text-[var(--shopify-muted)]">Token result</dt>
             <dd>{debug.lastTokenFetchResult || "n/a"}</dd>
-            <dt className="text-[#59706c]">Backend status</dt>
+            <dt className="text-[var(--shopify-muted)]">Backend status</dt>
             <dd>{debug.backendStatus}</dd>
-            <dt className="text-[#59706c]">Backend code</dt>
+            <dt className="text-[var(--shopify-muted)]">Backend code</dt>
             <dd>{debug.lastBackendStatusCode ?? "n/a"}</dd>
-            <dt className="text-[#59706c]">Upstream endpoint</dt>
+            <dt className="text-[var(--shopify-muted)]">Upstream endpoint</dt>
             <dd className="break-all">{debug.lastUpstreamEndpoint || "n/a"}</dd>
-            <dt className="text-[#59706c]">Snapshot step</dt>
+            <dt className="text-[var(--shopify-muted)]">Snapshot step</dt>
             <dd>{debug.snapshotDebugStep || "n/a"}</dd>
           </dl>
         </div>
-        <div className="rounded-lg border border-dashed border-[#dbe3df] px-4 py-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+        <div className="rounded-lg border border-dashed border-[var(--shopify-border)] px-4 py-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
             Last error
           </p>
           <p className="mt-3 break-words font-mono text-xs text-[#8a2332]">
             {debug.exactErrorMessage || "None"}
           </p>
         </div>
-        <div className="rounded-lg border border-dashed border-[#dbe3df] px-4 py-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+        <div className="rounded-lg border border-dashed border-[var(--shopify-border)] px-4 py-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
             Last Shopify upstream error
           </p>
           <p className="mt-3 break-words font-mono text-xs text-[#8a2332]">
@@ -600,7 +600,7 @@ function DiagnosticsPanel({ debug }: { debug: DebugState }) {
 
 function EmptyPanel({ message }: { message: string }) {
   return (
-    <div className="rounded-lg border border-dashed border-[#dbe3df] bg-[#f9fbf8] px-5 py-6 text-sm text-[#59706c]">
+    <div className="rounded-lg border border-dashed border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-5 py-6 text-sm text-[var(--shopify-muted)]">
       {message}
     </div>
   );
@@ -1362,7 +1362,7 @@ export default function ShopifyEmbeddedShell({
       type="button"
       onClick={() => void registerWebhooks()}
       disabled={registeringWebhooks || loading || Boolean(error)}
-      className="rounded-[5px] border border-[#b9cbc3] px-4 py-2 text-sm font-medium text-[#0d1b20] transition hover:bg-[#e7f2ec] disabled:cursor-not-allowed disabled:opacity-60"
+      className="rounded-[5px] border border-[var(--shopify-border-strong)] px-4 py-2 text-sm font-medium text-[var(--shopify-text)] transition hover:bg-[var(--shopify-page)] disabled:cursor-not-allowed disabled:opacity-60"
     >
       {registeringWebhooks ? "Registering…" : "Register webhooks"}
     </button>
@@ -1380,41 +1380,41 @@ export default function ShopifyEmbeddedShell({
               <StatusPill tone={connection?.connected ? "success" : "neutral"}>
                 {connection?.connected ? "Connected" : "Disconnected"}
               </StatusPill>
-              <dl className="grid gap-3 text-sm text-[#243b53] sm:grid-cols-2">
+              <dl className="grid gap-3 text-sm text-[var(--shopify-secondary)] sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Shop domain
                   </dt>
-                  <dd className="mt-1 font-medium text-[#0d1b20]">
+                  <dd className="mt-1 font-medium text-[var(--shopify-text)]">
                     {connection?.shopDomain || embeddedContext.shopParam || "Unknown"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Installed at
                   </dt>
                   <dd className="mt-1">{formatTimestamp(connection?.installedAt)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Updated at
                   </dt>
                   <dd className="mt-1">{formatTimestamp(connection?.updatedAt)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Auth mode
                   </dt>
                   <dd className="mt-1">{connection?.authMode || "Not available"}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Last refresh
                   </dt>
                   <dd className="mt-1">{formatTimestamp(lastSuccessfulRefreshAt)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Backend reachable
                   </dt>
                   <dd className="mt-1">
@@ -1422,20 +1422,20 @@ export default function ShopifyEmbeddedShell({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Last backend code
                   </dt>
                   <dd className="mt-1">{debug.lastBackendStatusCode ?? "Not available"}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Scopes
                   </dt>
                   <dd className="mt-1 flex flex-wrap gap-2">
                     {(connection?.scopes ?? []).map((scope) => (
                       <span
                         key={scope}
-                        className="rounded-full border border-[#dbe3df] bg-[#f9fbf8] px-2.5 py-1 text-xs font-medium text-[#405e50]"
+                        className="rounded-full border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-2.5 py-1 text-xs font-medium text-[var(--shopify-secondary)]"
                       >
                         {scope}
                       </span>
@@ -1443,7 +1443,7 @@ export default function ShopifyEmbeddedShell({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Storefront widget
                   </dt>
                   <dd className="mt-1">
@@ -1453,7 +1453,7 @@ export default function ShopifyEmbeddedShell({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     First activated
                   </dt>
                   <dd className="mt-1">
@@ -1461,7 +1461,7 @@ export default function ShopifyEmbeddedShell({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Last seen
                   </dt>
                   <dd className="mt-1">
@@ -1469,7 +1469,7 @@ export default function ShopifyEmbeddedShell({
                   </dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Current app URL
                   </dt>
                   <dd className="mt-1 break-all">
@@ -1478,7 +1478,7 @@ export default function ShopifyEmbeddedShell({
                 </div>
                 {storefrontSupportStatus?.storefrontLastPageUrl ? (
                   <div className="sm:col-span-2">
-                    <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                       Last active page
                     </dt>
                     <dd className="mt-1 break-all">
@@ -1491,29 +1491,29 @@ export default function ShopifyEmbeddedShell({
                 <button
                   type="button"
                   onClick={() => void copyShopDomain()}
-                  className="rounded-full border border-[#b9cbc3] px-3 py-1.5 text-sm font-medium text-[#0d1b20] transition hover:bg-[#e7f2ec]"
+                  className="rounded-full border border-[var(--shopify-border-strong)] px-3 py-1.5 text-sm font-medium text-[var(--shopify-text)] transition hover:bg-[var(--shopify-page)]"
                 >
                   Copy shop domain
                 </button>
-                {copyFeedback ? <span className="text-sm text-[#59706c]">{copyFeedback}</span> : null}
+                {copyFeedback ? <span className="text-sm text-[var(--shopify-muted)]">{copyFeedback}</span> : null}
               </div>
             </div>
           </SectionCard>
 
           <SectionCard title="Store snapshot" description="Live store metadata from Shopify Admin API.">
             <div className="space-y-4">
-              <p className="text-2xl font-semibold tracking-tight text-[#0d1b20]">
+              <p className="text-2xl font-semibold tracking-tight text-[var(--shopify-text)]">
                 {store?.name || "Unknown store"}
               </p>
-              <dl className="grid gap-3 text-sm text-[#243b53]">
+              <dl className="grid gap-3 text-sm text-[var(--shopify-secondary)]">
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Domain
                   </dt>
                   <dd className="mt-1">{store?.myshopifyDomain || "Not available"}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Plan
                   </dt>
                   <dd className="mt-1">{store?.planName || "Not available"}</dd>
@@ -1531,7 +1531,7 @@ export default function ShopifyEmbeddedShell({
               type="button"
               onClick={() => void loadStatus()}
               disabled={loading}
-              className="rounded-full border border-[#b9cbc3] px-3 py-1.5 text-sm font-medium text-[#0d1b20] transition hover:bg-[#e7f2ec] disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-full border border-[var(--shopify-border-strong)] px-3 py-1.5 text-sm font-medium text-[var(--shopify-text)] transition hover:bg-[var(--shopify-page)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Refreshing…" : "Refresh products"}
             </button>
@@ -1539,7 +1539,7 @@ export default function ShopifyEmbeddedShell({
         >
           {products ? (
             <div className="space-y-4">
-              <p className="text-sm text-[#59706c]">
+              <p className="text-sm text-[var(--shopify-muted)]">
                 {products.count} product{products.count === 1 ? "" : "s"} in Shopify. Previewing the first {products.items.length}.
               </p>
               <div className="flex flex-wrap items-center gap-2">
@@ -1547,13 +1547,13 @@ export default function ShopifyEmbeddedShell({
                   productStatusSummary.map(([statusName, count]) => (
                     <span
                       key={statusName}
-                      className="rounded-full border border-[#dbe3df] bg-[#f9fbf8] px-2.5 py-1 text-xs font-medium text-[#405e50]"
+                      className="rounded-full border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-2.5 py-1 text-xs font-medium text-[var(--shopify-secondary)]"
                     >
                       {formatTitle(statusName)}: {count}
                     </span>
                   ))
                 ) : (
-                  <span className="text-sm text-[#59706c]">No product status summary available yet.</span>
+                  <span className="text-sm text-[var(--shopify-muted)]">No product status summary available yet.</span>
                 )}
               </div>
               <div className="grid gap-3">
@@ -1561,16 +1561,16 @@ export default function ShopifyEmbeddedShell({
                   products.items.map((product) => (
                     <article
                       key={product.id}
-                      className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-4"
+                      className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <p className="text-sm font-semibold text-[#0d1b20]">{product.title}</p>
-                          <p className="mt-1 text-sm text-[#59706c]">{product.handle}</p>
+                          <p className="text-sm font-semibold text-[var(--shopify-text)]">{product.title}</p>
+                          <p className="mt-1 text-sm text-[var(--shopify-muted)]">{product.handle}</p>
                         </div>
                         <StatusPill tone="neutral">{product.status}</StatusPill>
                       </div>
-                      <p className="mt-3 text-xs text-[#59706c]">
+                      <p className="mt-3 text-xs text-[var(--shopify-muted)]">
                         Updated {formatTimestamp(product.updatedAt)}
                       </p>
                     </article>
@@ -1584,7 +1584,7 @@ export default function ShopifyEmbeddedShell({
                   type="button"
                   onClick={() => void loadStatus()}
                   disabled={loading}
-                  className="rounded-full border border-[#b9cbc3] px-3 py-1.5 text-sm font-medium text-[#0d1b20] transition hover:bg-[#e7f2ec] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-full border border-[var(--shopify-border-strong)] px-3 py-1.5 text-sm font-medium text-[var(--shopify-text)] transition hover:bg-[var(--shopify-page)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? "Refreshing…" : "Refresh store data"}
                 </button>
@@ -1593,13 +1593,13 @@ export default function ShopifyEmbeddedShell({
                     href={productsAdminUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-full border border-[#b9cbc3] px-3 py-1.5 text-sm font-medium text-[#0d1b20] transition hover:bg-[#e7f2ec]"
+                    className="rounded-full border border-[var(--shopify-border-strong)] px-3 py-1.5 text-sm font-medium text-[var(--shopify-text)] transition hover:bg-[var(--shopify-page)]"
                   >
                     View all in Shopify
                   </a>
                 ) : null}
                 {lastSuccessfulRefreshAt ? (
-                  <span className="self-center text-sm text-[#59706c]">
+                  <span className="self-center text-sm text-[var(--shopify-muted)]">
                     Last refreshed {formatTimestamp(lastSuccessfulRefreshAt)}
                   </span>
                 ) : null}
@@ -1644,44 +1644,44 @@ export default function ShopifyEmbeddedShell({
             <StatusPill tone={status?.webhooks.healthy ? "success" : "neutral"}>
               {status?.webhooks.healthy ? "Webhook active" : "Action required"}
             </StatusPill>
-            <dl className="grid gap-3 text-sm text-[#243b53]">
+            <dl className="grid gap-3 text-sm text-[var(--shopify-secondary)]">
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                   app/uninstalled registered
                 </dt>
                 <dd className="mt-1">{activeTopics.includes("app/uninstalled") ? "Yes" : "No"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                   Callback URL
                 </dt>
                 <dd className="mt-1 break-all">{status?.webhooks.callbackUrl || "Not available"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                   Last registration attempt
                 </dt>
                 <dd className="mt-1">{formatTimestamp(lastWebhookRegistrationAttemptAt)}</dd>
               </div>
             </dl>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                 Registered topics
               </p>
               {activeTopics.length ? (
-                <ul className="mt-3 space-y-2 text-sm text-[#243b53]">
+                <ul className="mt-3 space-y-2 text-sm text-[var(--shopify-secondary)]">
                   {activeTopics.map((topic) => (
-                    <li key={topic} className="rounded-xl border border-[#dbe3df] px-3 py-3">
+                    <li key={topic} className="rounded-xl border border-[var(--shopify-border)] px-3 py-3">
                       {topic}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm text-[#59706c]">No webhook topics registered yet.</p>
+                <p className="mt-3 text-sm text-[var(--shopify-muted)]">No webhook topics registered yet.</p>
               )}
             </div>
-            <div className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-4 text-sm text-[#59706c]">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+            <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-4 text-sm text-[var(--shopify-muted)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                 Last registration result
               </p>
               <p className="mt-2">
@@ -1713,11 +1713,11 @@ export default function ShopifyEmbeddedShell({
           <ol className="divide-y divide-[#dbe3df]">
             {setupSteps.map((step, index) => (
               <li key={step.title} className="flex gap-4 py-5 first:pt-0">
-                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e7f2ec] font-semibold text-[#217a64]">{step.complete ? "✓" : index + 1}</span>
+                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--shopify-page)] font-semibold text-[var(--shopify-link)]">{step.complete ? "✓" : index + 1}</span>
                 <div>
-                  <h3 className="font-semibold">{step.title} <span className="ml-2 text-xs font-normal text-[#59706c]">{step.complete ? "Complete" : "Pending"}</span></h3>
-                  <p className="mt-2 text-sm leading-6 text-[#59706c]">{step.detail}</p>
-                  {!step.complete && <Link href={step.href} className="mt-2 inline-flex items-center text-sm font-medium text-[#217a64] underline">{step.action}</Link>}
+                  <h3 className="font-semibold">{step.title} <span className="ml-2 text-xs font-normal text-[var(--shopify-muted)]">{step.complete ? "Complete" : "Pending"}</span></h3>
+                  <p className="mt-2 text-sm leading-6 text-[var(--shopify-muted)]">{step.detail}</p>
+                  {!step.complete && <Link href={step.href} className="mt-2 inline-flex items-center text-sm font-medium text-[var(--shopify-link)] underline">{step.action}</Link>}
                 </div>
               </li>
             ))}
@@ -1725,26 +1725,26 @@ export default function ShopifyEmbeddedShell({
         </SectionCard>
         <SectionCard title="Your store" description={store?.name || "Store information"}>
           <StatusPill tone={connection?.connected ? "success" : "neutral"}>{connection?.connected ? "Store connected" : "Connection needs attention"}</StatusPill>
-          <p className="mt-4 break-words text-sm text-[#59706c]">{connection?.shopDomain || embeddedContext.shopParam || "Store details unavailable"}</p>
-          <p className="mt-4 text-sm leading-6 text-[#59706c]">Follow the setup milestones to prepare for Stackaura payments. Checkout payment activation is pending.</p>
-          <Link href={settingsHref} className="mt-5 inline-flex items-center font-medium text-[#217a64] underline">Manage store settings</Link>
+          <p className="mt-4 break-words text-sm text-[var(--shopify-muted)]">{connection?.shopDomain || embeddedContext.shopParam || "Store details unavailable"}</p>
+          <p className="mt-4 text-sm leading-6 text-[var(--shopify-muted)]">Follow the setup milestones to prepare for Stackaura payments. Checkout payment activation is pending.</p>
+          <Link href={settingsHref} className="mt-5 inline-flex items-center font-medium text-[var(--shopify-link)] underline">Manage store settings</Link>
         </SectionCard>
       </div>
       <SectionCard id="payments" title="Payment dashboard" description="Stackaura payments through Shopify checkout.">
         <StatusPill tone="neutral">Payments pending</StatusPill>
         <div className="mt-5 grid gap-4 sm:grid-cols-3">
           {["Payment volume", "Successful payments", "Refunds"].map((label) => (
-            <div key={label} className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] p-5">
-              <h3 className="text-sm text-[#59706c]">{label}</h3>
+            <div key={label} className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] p-5">
+              <h3 className="text-sm text-[var(--shopify-muted)]">{label}</h3>
               <p className="mt-3 text-xl font-semibold">Not available</p>
-              <p className="mt-2 text-xs text-[#59706c]">Awaiting payment integration</p>
+              <p className="mt-2 text-xs text-[var(--shopify-muted)]">Awaiting payment integration</p>
             </div>
           ))}
         </div>
-        <div className="mt-5 rounded-lg border border-dashed border-[#b9cbc3] p-6">
+        <div className="mt-5 rounded-lg border border-dashed border-[var(--shopify-border-strong)] p-6">
           <h3 className="font-semibold">Payment history is not available yet</h3>
-          <p className="mt-2 text-sm leading-6 text-[#59706c]">Transactions will appear here once the approved Shopify payments integration is connected. Your current store connection does not enable Stackaura at checkout.</p>
-          <Link href={`${settingsHref}#payments`} className="mt-4 inline-flex items-center text-sm font-medium text-[#217a64] underline">View payment readiness</Link>
+          <p className="mt-2 text-sm leading-6 text-[var(--shopify-muted)]">Transactions will appear here once the approved Shopify payments integration is connected. Your current store connection does not enable Stackaura at checkout.</p>
+          <Link href={`${settingsHref}#payments`} className="mt-4 inline-flex items-center text-sm font-medium text-[var(--shopify-link)] underline">View payment readiness</Link>
         </div>
       </SectionCard>
     </section>
@@ -1754,8 +1754,8 @@ export default function ShopifyEmbeddedShell({
     <section className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
       <div className="space-y-6">
         <SectionCard title="Your store" description="Manage your store preferences and optional storefront support.">
-          <p className="text-sm text-[#59706c]">{store?.name || connection?.shopDomain || "Store details unavailable"}</p>
-          <Link href={`${settingsHref}#payments`} className="mt-4 inline-flex items-center font-medium text-[#217a64] underline">View payment readiness</Link>
+          <p className="text-sm text-[var(--shopify-muted)]">{store?.name || connection?.shopDomain || "Store details unavailable"}</p>
+          <Link href={`${settingsHref}#payments`} className="mt-4 inline-flex items-center font-medium text-[var(--shopify-link)] underline">View payment readiness</Link>
         </SectionCard>
         <SectionCard
           id="support"
@@ -1767,7 +1767,7 @@ export default function ShopifyEmbeddedShell({
                 type="button"
                 onClick={() => void loadSupportAgentSettings()}
                 disabled={supportAgentLoading || supportAgentSaving}
-                className="rounded-full border border-[#b9cbc3] px-3 py-1.5 text-sm font-medium text-[#0d1b20] transition hover:bg-[#e7f2ec] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-full border border-[var(--shopify-border-strong)] px-3 py-1.5 text-sm font-medium text-[var(--shopify-text)] transition hover:bg-[var(--shopify-page)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {supportAgentLoading ? "Reloading…" : "Reload settings"}
               </button>
@@ -1802,19 +1802,19 @@ export default function ShopifyEmbeddedShell({
                   {supportAgentForm.enabled ? "Enabled" : "Disabled"}
                 </StatusPill>
                 {supportAgent?.configurationSaved ? (
-                  <span className="text-sm text-[#127153]">Configuration saved</span>
+                  <span className="text-sm text-[var(--shopify-success-text)]">Configuration saved</span>
                 ) : null}
               </div>
 
-              <div className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-4 text-sm text-[#59706c]">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+              <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-4 text-sm text-[var(--shopify-muted)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                   Readiness
                 </p>
                 <p className="mt-2">{supportAgentDeploymentMessage}</p>
               </div>
 
               {supportAgentNotice ? (
-                <div className="rounded-lg border border-[#b8e6d1] bg-[#effaf4] px-4 py-3 text-sm text-[#127153]">
+                <div className="rounded-lg border border-[var(--shopify-success-border)] bg-[var(--shopify-success-bg)] px-4 py-3 text-sm text-[var(--shopify-success-text)]">
                   {supportAgentNotice}
                 </div>
               ) : null}
@@ -1826,11 +1826,11 @@ export default function ShopifyEmbeddedShell({
               ) : null}
 
               <div className="grid gap-5 lg:grid-cols-2">
-                <label className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
+                <label className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-[#0d1b20]">Enabled</p>
-                      <p className="mt-1 text-sm text-[#59706c]">
+                      <p className="text-sm font-semibold text-[var(--shopify-text)]">Enabled</p>
+                      <p className="mt-1 text-sm text-[var(--shopify-muted)]">
                         Allow the future storefront support widget to be activated for this shop.
                       </p>
                     </div>
@@ -1838,16 +1838,16 @@ export default function ShopifyEmbeddedShell({
                       type="checkbox"
                       checked={supportAgentForm.enabled}
                       onChange={(event) => updateSupportAgentForm("enabled", event.target.checked)}
-                      className="h-5 w-5 rounded border-[#b9cbc3] text-[#217a64] focus:ring-[#217a64]"
+                      className="h-5 w-5 rounded border-[var(--shopify-border-strong)] text-[var(--shopify-link)] focus:ring-[#217a64]"
                     />
                   </div>
                 </label>
 
-                <label className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
+                <label className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-[#0d1b20]">Escalation enabled</p>
-                      <p className="mt-1 text-sm text-[#59706c]">
+                      <p className="text-sm font-semibold text-[var(--shopify-text)]">Escalation enabled</p>
+                      <p className="mt-1 text-sm text-[var(--shopify-muted)]">
                         Allow the widget to offer a human escalation path once deployment is available.
                       </p>
                     </div>
@@ -1857,14 +1857,14 @@ export default function ShopifyEmbeddedShell({
                       onChange={(event) =>
                         updateSupportAgentForm("escalationEnabled", event.target.checked)
                       }
-                      className="h-5 w-5 rounded border-[#b9cbc3] text-[#217a64] focus:ring-[#217a64]"
+                      className="h-5 w-5 rounded border-[var(--shopify-border-strong)] text-[var(--shopify-link)] focus:ring-[#217a64]"
                     />
                   </div>
                 </label>
 
-                <label className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4 lg:col-span-2">
-                  <p className="text-sm font-semibold text-[#0d1b20]">Greeting message</p>
-                  <p className="mt-1 text-sm text-[#59706c]">
+                <label className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4 lg:col-span-2">
+                  <p className="text-sm font-semibold text-[var(--shopify-text)]">Greeting message</p>
+                  <p className="mt-1 text-sm text-[var(--shopify-muted)]">
                     The first message the support widget should show when the storefront deployment is ready.
                   </p>
                   <textarea
@@ -1873,28 +1873,28 @@ export default function ShopifyEmbeddedShell({
                       updateSupportAgentForm("greetingMessage", event.target.value)
                     }
                     rows={4}
-                    className="mt-3 w-full rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-3 text-sm text-[#0d1b20] outline-none transition focus:border-[#217a64]"
+                    className="mt-3 w-full rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-3 text-sm text-[var(--shopify-text)] outline-none transition focus:border-[#217a64]"
                     placeholder="Hi there, how can we help you today?"
                   />
                 </label>
 
-                <label className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
-                  <p className="text-sm font-semibold text-[#0d1b20]">Primary support email</p>
-                  <p className="mt-1 text-sm text-[#59706c]">
+                <label className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
+                  <p className="text-sm font-semibold text-[var(--shopify-text)]">Primary support email</p>
+                  <p className="mt-1 text-sm text-[var(--shopify-muted)]">
                     The mailbox we should use for support escalations from the storefront widget.
                   </p>
                   <input
                     type="email"
                     value={supportAgentForm.supportEmail}
                     onChange={(event) => updateSupportAgentForm("supportEmail", event.target.value)}
-                    className="mt-3 w-full rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-3 text-sm text-[#0d1b20] outline-none transition focus:border-[#217a64]"
+                    className="mt-3 w-full rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-3 text-sm text-[var(--shopify-text)] outline-none transition focus:border-[#217a64]"
                     placeholder="support@yourstore.com"
                   />
                 </label>
 
-                <label className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
-                  <p className="text-sm font-semibold text-[#0d1b20]">Escalation label</p>
-                  <p className="mt-1 text-sm text-[#59706c]">
+                <label className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
+                  <p className="text-sm font-semibold text-[var(--shopify-text)]">Escalation label</p>
+                  <p className="mt-1 text-sm text-[var(--shopify-muted)]">
                     The button label we should show for human escalation inside the widget.
                   </p>
                   <input
@@ -1903,14 +1903,14 @@ export default function ShopifyEmbeddedShell({
                     onChange={(event) =>
                       updateSupportAgentForm("escalationLabel", event.target.value)
                     }
-                    className="mt-3 w-full rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-3 text-sm text-[#0d1b20] outline-none transition focus:border-[#217a64]"
+                    className="mt-3 w-full rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-3 text-sm text-[var(--shopify-text)] outline-none transition focus:border-[#217a64]"
                     placeholder="Escalate to human"
                   />
                 </label>
 
-                <label className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
-                  <p className="text-sm font-semibold text-[#0d1b20]">Theme preference</p>
-                  <p className="mt-1 text-sm text-[#59706c]">
+                <label className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
+                  <p className="text-sm font-semibold text-[var(--shopify-text)]">Theme preference</p>
+                  <p className="mt-1 text-sm text-[var(--shopify-muted)]">
                     Placeholder for the storefront widget appearance mode.
                   </p>
                   <select
@@ -1921,7 +1921,7 @@ export default function ShopifyEmbeddedShell({
                         event.target.value as SupportAgentFormState["themePreference"],
                       )
                     }
-                    className="mt-3 w-full rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-3 text-sm text-[#0d1b20] outline-none transition focus:border-[#217a64]"
+                    className="mt-3 w-full rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-3 text-sm text-[var(--shopify-text)] outline-none transition focus:border-[#217a64]"
                   >
                     <option value="auto">Auto</option>
                     <option value="light">Light</option>
@@ -1929,9 +1929,9 @@ export default function ShopifyEmbeddedShell({
                   </select>
                 </label>
 
-                <label className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
-                  <p className="text-sm font-semibold text-[#0d1b20]">Position</p>
-                  <p className="mt-1 text-sm text-[#59706c]">
+                <label className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
+                  <p className="text-sm font-semibold text-[var(--shopify-text)]">Position</p>
+                  <p className="mt-1 text-sm text-[var(--shopify-muted)]">
                     Placeholder for where the storefront widget will appear.
                   </p>
                   <select
@@ -1942,7 +1942,7 @@ export default function ShopifyEmbeddedShell({
                         event.target.value as SupportAgentFormState["positionPreference"],
                       )
                     }
-                    className="mt-3 w-full rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-3 text-sm text-[#0d1b20] outline-none transition focus:border-[#217a64]"
+                    className="mt-3 w-full rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-3 text-sm text-[var(--shopify-text)] outline-none transition focus:border-[#217a64]"
                   >
                     <option value="bottom-right">Bottom right</option>
                     <option value="bottom-left">Bottom left</option>
@@ -1950,34 +1950,34 @@ export default function ShopifyEmbeddedShell({
                 </label>
               </div>
 
-              <div className="grid gap-3 text-sm text-[#243b53] sm:grid-cols-2">
+              <div className="grid gap-3 text-sm text-[var(--shopify-secondary)] sm:grid-cols-2">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Saved at
                   </p>
                   <p className="mt-1">{formatTimestamp(supportAgent?.updatedAt)}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Settings shop scope
                   </p>
                   <p className="mt-1">{supportAgent?.shopDomain || connection?.shopDomain || embeddedContext.shopParam || "Unknown"}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     First activated
                   </p>
                   <p className="mt-1">{formatTimestamp(supportAgent?.storefrontActivatedAt)}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Last seen on storefront
                   </p>
                   <p className="mt-1">{formatTimestamp(supportAgent?.storefrontLastSeenAt)}</p>
                 </div>
                 {supportAgent?.storefrontLastPageUrl ? (
                   <div className="sm:col-span-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                       Last active page
                     </p>
                     <p className="mt-1 break-all">{supportAgent.storefrontLastPageUrl}</p>
@@ -2009,7 +2009,7 @@ export default function ShopifyEmbeddedShell({
                 type="button"
                 onClick={() => void prepareStorefrontDeployment()}
                 disabled={supportAgentDeploymentLoading || supportAgentWidgetConfigLoading}
-                className="rounded-full border border-[#b9cbc3] px-3 py-1.5 text-sm font-medium text-[#0d1b20] transition hover:bg-[#e7f2ec] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-full border border-[var(--shopify-border-strong)] px-3 py-1.5 text-sm font-medium text-[var(--shopify-text)] transition hover:bg-[var(--shopify-page)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Reload
               </button>
@@ -2017,14 +2017,14 @@ export default function ShopifyEmbeddedShell({
                 type="button"
                 onClick={() => void copyWidgetConfig()}
                 disabled={!supportAgentWidgetConfig?.widgetConfig}
-                className="rounded-full border border-[#b9cbc3] px-3 py-1.5 text-sm font-medium text-[#0d1b20] transition hover:bg-[#e7f2ec] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-full border border-[var(--shopify-border-strong)] px-3 py-1.5 text-sm font-medium text-[var(--shopify-text)] transition hover:bg-[var(--shopify-page)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Copy widget config
               </button>
               <button
                 type="button"
                 onClick={() => setShowDeploymentInstructions((current) => !current)}
-                className="rounded-full border border-[#b9cbc3] px-3 py-1.5 text-sm font-medium text-[#0d1b20] transition hover:bg-[#e7f2ec]"
+                className="rounded-full border border-[var(--shopify-border-strong)] px-3 py-1.5 text-sm font-medium text-[var(--shopify-text)] transition hover:bg-[var(--shopify-page)]"
               >
                 {showDeploymentInstructions
                   ? "Hide deployment instructions"
@@ -2054,75 +2054,75 @@ export default function ShopifyEmbeddedShell({
                 </StatusPill>
               </div>
 
-              <div className="grid gap-4 text-sm text-[#243b53] sm:grid-cols-2">
-                <div className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+              <div className="grid gap-4 text-sm text-[var(--shopify-secondary)] sm:grid-cols-2">
+                <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Deployment method
                   </p>
-                  <p className="mt-2 font-medium text-[#0d1b20]">
+                  <p className="mt-2 font-medium text-[var(--shopify-text)]">
                     {storefrontMethodLabel}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Current phase
                   </p>
-                  <p className="mt-2 font-medium text-[#0d1b20]">
+                  <p className="mt-2 font-medium text-[var(--shopify-text)]">
                     {deploymentPhaseLabel}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Extension runtime
                   </p>
-                  <p className="mt-2 font-medium text-[#0d1b20]">
+                  <p className="mt-2 font-medium text-[var(--shopify-text)]">
                     {supportAgentWidgetConfig?.widgetShellReady
                       ? "Storefront widget shell ready"
                       : "Scaffold pending"}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Conversation runtime
                   </p>
-                  <p className="mt-2 font-medium text-[#0d1b20]">
+                  <p className="mt-2 font-medium text-[var(--shopify-text)]">
                     {conversationRuntimeLabel}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Theme activation
                   </p>
-                  <p className="mt-2 font-medium text-[#0d1b20]">
+                  <p className="mt-2 font-medium text-[var(--shopify-text)]">
                     {supportAgentWidgetConfig?.storefrontActivationObserved
                       ? "Live activation observed"
                       : "Theme activation still required"}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Storefront interaction
                   </p>
-                  <p className="mt-2 font-medium text-[#0d1b20]">
+                  <p className="mt-2 font-medium text-[var(--shopify-text)]">
                     {storefrontInteractionLabel}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-4 text-sm text-[#59706c]">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+              <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-4 text-sm text-[var(--shopify-muted)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                   Deployment state
                 </p>
                 <p className="mt-2">{deploymentSummaryMessage}</p>
-                <p className="mt-2 text-xs text-[#59706c]">
+                <p className="mt-2 text-xs text-[var(--shopify-muted)]">
                   {supportAgentWidgetConfig?.storefrontActivationObserved
                     ? "A live storefront activation ping has been observed. Lightweight support is active, and richer AI handling can expand next."
                     : "The first live storefront support interaction path is ready in code. Theme activation is still required, and richer AI handling can expand next."}
                 </p>
               </div>
 
-              <div className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4 text-sm text-[#243b53]">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+              <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4 text-sm text-[var(--shopify-secondary)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                   Next required merchant step
                 </p>
                 <p className="mt-2">{storefrontNextStep}</p>
@@ -2134,8 +2134,8 @@ export default function ShopifyEmbeddedShell({
                       rel="noreferrer"
                       className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${
                         canOpenThemeEditor
-                          ? "border-[#b9cbc3] text-[#0d1b20] hover:bg-[#e7f2ec]"
-                          : "border-[#dbe3df] text-[#59706c]"
+                          ? "border-[var(--shopify-border-strong)] text-[var(--shopify-text)] hover:bg-[var(--shopify-page)]"
+                          : "border-[var(--shopify-border)] text-[var(--shopify-muted)]"
                       }`}
                     >
                       {supportAgentWidgetConfig.storefrontActivationObserved
@@ -2153,68 +2153,68 @@ export default function ShopifyEmbeddedShell({
               ) : null}
 
               {supportAgentDeploymentCopyNotice ? (
-                <div className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-3 text-sm text-[#405e50]">
+                <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-3 text-sm text-[var(--shopify-secondary)]">
                   {supportAgentDeploymentCopyNotice}
                 </div>
               ) : null}
 
               {supportAgentDeployment?.missingRequirements.length ? (
-                <div className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Missing requirements
                   </p>
-                  <ul className="mt-3 space-y-2 text-sm text-[#243b53]">
+                  <ul className="mt-3 space-y-2 text-sm text-[var(--shopify-secondary)]">
                     {supportAgentDeployment.missingRequirements.map((item) => (
-                      <li key={item} className="rounded-xl border border-[#eef2f6] bg-[#f9fbf8] px-3 py-2">
+                      <li key={item} className="rounded-xl border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-3 py-2">
                         {item}
                       </li>
                     ))}
                   </ul>
                 </div>
               ) : supportAgentDeployment?.activation.storefrontActivationObserved ? (
-                <div className="rounded-lg border border-[#b8e6d1] bg-[#effaf4] px-4 py-4 text-sm text-[#127153]">
+                <div className="rounded-lg border border-[var(--shopify-success-border)] bg-[var(--shopify-success-bg)] px-4 py-4 text-sm text-[var(--shopify-success-text)]">
                   <p className="font-medium">Live on storefront.</p>
                   <p className="mt-2">
                     First activated {formatTimestamp(supportAgentDeployment.activation.storefrontActivatedAt)}. Last seen {formatTimestamp(supportAgentDeployment.activation.storefrontLastSeenAt)}.
                   </p>
                   {supportAgentDeployment.activation.storefrontLastPageUrl ? (
-                    <p className="mt-2 break-all text-xs text-[#127153]">
+                    <p className="mt-2 break-all text-xs text-[var(--shopify-success-text)]">
                       Last active page: {supportAgentDeployment.activation.storefrontLastPageUrl}
                     </p>
                   ) : null}
                 </div>
               ) : (
-                <div className="rounded-lg border border-[#b8e6d1] bg-[#effaf4] px-4 py-3 text-sm text-[#127153]">
+                <div className="rounded-lg border border-[var(--shopify-success-border)] bg-[var(--shopify-success-bg)] px-4 py-3 text-sm text-[var(--shopify-success-text)]">
                   Ready for deployment preparation. The widget shell and basic conversation runtime are ready; the next live step is activating the theme app extension in Shopify.
                 </div>
               )}
 
-              <div className="rounded-lg border border-[#dbe3df] bg-white px-4 py-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+              <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-4 py-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                   Widget config preview
                 </p>
                 {widgetRuntimeConfig ? (
-                  <dl className="mt-3 grid gap-3 text-sm text-[#243b53] sm:grid-cols-2">
+                  <dl className="mt-3 grid gap-3 text-sm text-[var(--shopify-secondary)] sm:grid-cols-2">
                     <div>
-                      <dt className="text-[#59706c]">Shop domain</dt>
-                      <dd className="mt-1 font-medium text-[#0d1b20]">
+                      <dt className="text-[var(--shopify-muted)]">Shop domain</dt>
+                      <dd className="mt-1 font-medium text-[var(--shopify-text)]">
                         {widgetRuntimeConfig.shopDomain}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#59706c]">Enabled</dt>
+                      <dt className="text-[var(--shopify-muted)]">Enabled</dt>
                       <dd className="mt-1">
                         {widgetRuntimeConfig.enabled ? "Yes" : "No"}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#59706c]">Support email</dt>
+                      <dt className="text-[var(--shopify-muted)]">Support email</dt>
                       <dd className="mt-1 break-all">
                         {widgetRuntimeConfig.supportEmail || "Not set"}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#59706c]">Escalation</dt>
+                      <dt className="text-[var(--shopify-muted)]">Escalation</dt>
                       <dd className="mt-1">
                         {widgetRuntimeConfig.escalationEnabled
                           ? widgetRuntimeConfig.escalationLabel
@@ -2222,58 +2222,58 @@ export default function ShopifyEmbeddedShell({
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#59706c]">Theme</dt>
+                      <dt className="text-[var(--shopify-muted)]">Theme</dt>
                       <dd className="mt-1">
                         {formatTitle(widgetRuntimeConfig.themePreference)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#59706c]">Position</dt>
+                      <dt className="text-[var(--shopify-muted)]">Position</dt>
                       <dd className="mt-1">
                         {formatTitle(widgetRuntimeConfig.positionPreference)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#59706c]">Extension handle</dt>
+                      <dt className="text-[var(--shopify-muted)]">Extension handle</dt>
                       <dd className="mt-1">
                         {supportAgentWidgetConfig?.extensionHandle || "Not available"}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#59706c]">Runtime status</dt>
+                      <dt className="text-[var(--shopify-muted)]">Runtime status</dt>
                       <dd className="mt-1">
                         {formatTitle(widgetRuntimeConfig.deploymentStatus)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#59706c]">First activated</dt>
+                      <dt className="text-[var(--shopify-muted)]">First activated</dt>
                       <dd className="mt-1">
                         {formatTimestamp(supportAgentWidgetConfig?.storefrontActivatedAt)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#59706c]">Last seen</dt>
+                      <dt className="text-[var(--shopify-muted)]">Last seen</dt>
                       <dd className="mt-1">
                         {formatTimestamp(supportAgentWidgetConfig?.storefrontLastSeenAt)}
                       </dd>
                     </div>
                     <div className="sm:col-span-2">
-                      <dt className="text-[#59706c]">Storefront chat URL</dt>
-                      <dd className="mt-1 break-all text-[#0d1b20]">
+                      <dt className="text-[var(--shopify-muted)]">Storefront chat URL</dt>
+                      <dd className="mt-1 break-all text-[var(--shopify-text)]">
                         {storefrontChatUrl || "Not available"}
                       </dd>
                     </div>
                     {supportAgentWidgetConfig?.storefrontLastPageUrl ? (
                       <div className="sm:col-span-2">
-                        <dt className="text-[#59706c]">Last active page</dt>
-                        <dd className="mt-1 break-all text-[#0d1b20]">
+                        <dt className="text-[var(--shopify-muted)]">Last active page</dt>
+                        <dd className="mt-1 break-all text-[var(--shopify-text)]">
                           {supportAgentWidgetConfig.storefrontLastPageUrl}
                         </dd>
                       </div>
                     ) : null}
                     <div className="sm:col-span-2">
-                      <dt className="text-[#59706c]">Greeting message</dt>
-                      <dd className="mt-1 text-[#0d1b20]">
+                      <dt className="text-[var(--shopify-muted)]">Greeting message</dt>
+                      <dd className="mt-1 text-[var(--shopify-text)]">
                         {widgetRuntimeConfig.greetingMessage}
                       </dd>
                     </div>
@@ -2284,11 +2284,11 @@ export default function ShopifyEmbeddedShell({
               </div>
 
               {showDeploymentInstructions ? (
-                <div className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-4 text-sm text-[#59706c]">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-4 text-sm text-[var(--shopify-muted)]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                     Deployment instructions
                   </p>
-                  <ol className="mt-3 list-decimal space-y-2 pl-5 text-[#243b53]">
+                  <ol className="mt-3 list-decimal space-y-2 pl-5 text-[var(--shopify-secondary)]">
                     <li>Save the Support Agent settings and make sure deployment readiness is green.</li>
                     <li>Run <span className="font-mono text-xs">npm run shopify:config:link</span> once if this repo is not yet linked to the real Shopify app.</li>
                     <li>Run <span className="font-mono text-xs">npm run shopify:deploy</span> from this repo to deploy the app configuration and theme app extension.</li>
@@ -2312,7 +2312,7 @@ export default function ShopifyEmbeddedShell({
               type="button"
               onClick={() => void loadSupportConversations()}
               disabled={supportConversationsLoading || selectedConversationLoading}
-              className="rounded-full border border-[#b9cbc3] px-3 py-1.5 text-sm font-medium text-[#0d1b20] transition hover:bg-[#e7f2ec] disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-full border border-[var(--shopify-border-strong)] px-3 py-1.5 text-sm font-medium text-[var(--shopify-text)] transition hover:bg-[var(--shopify-page)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {supportConversationsLoading ? "Refreshing…" : "Refresh conversations"}
             </button>
@@ -2341,12 +2341,12 @@ export default function ShopifyEmbeddedShell({
                         onClick={() => void loadSupportConversationDetail(conversation.sessionId)}
                         className={`w-full rounded-lg border px-4 py-4 text-left transition ${
                           isSelected
-                            ? "border-[#217a64] bg-[#f5f3ff] shadow-none"
-                            : "border-[#dbe3df] bg-white hover:border-[#b9cbc3] hover:bg-[#f9fbf8]"
+                            ? "border-[#217a64] bg-[var(--shopify-accent-bg)] shadow-none"
+                            : "border-[var(--shopify-border)] bg-[var(--shopify-surface)] hover:border-[var(--shopify-border-strong)] hover:bg-[var(--shopify-inset)]"
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                             Session
                           </p>
                           <StatusPill
@@ -2357,21 +2357,21 @@ export default function ShopifyEmbeddedShell({
                               : "No escalation"}
                           </StatusPill>
                         </div>
-                        <p className="mt-2 break-all text-sm font-medium text-[#0d1b20]">
+                        <p className="mt-2 break-all text-sm font-medium text-[var(--shopify-text)]">
                           {conversation.sessionId}
                         </p>
-                        <p className="mt-3 text-sm text-[#243b53]">
+                        <p className="mt-3 text-sm text-[var(--shopify-secondary)]">
                           {conversation.lastMessagePreview || "No message preview available yet."}
                         </p>
-                        <dl className="mt-4 grid gap-3 text-xs text-[#59706c] sm:grid-cols-2">
+                        <dl className="mt-4 grid gap-3 text-xs text-[var(--shopify-muted)] sm:grid-cols-2">
                           <div>
-                            <dt className="font-semibold uppercase tracking-[0.16em] text-[#59706c]">
+                            <dt className="font-semibold uppercase tracking-[0.16em] text-[var(--shopify-muted)]">
                               Started
                             </dt>
                             <dd className="mt-1">{formatTimestamp(conversation.startedAt)}</dd>
                           </div>
                           <div>
-                            <dt className="font-semibold uppercase tracking-[0.16em] text-[#59706c]">
+                            <dt className="font-semibold uppercase tracking-[0.16em] text-[var(--shopify-muted)]">
                               Last activity
                             </dt>
                             <dd className="mt-1">
@@ -2379,13 +2379,13 @@ export default function ShopifyEmbeddedShell({
                             </dd>
                           </div>
                           <div>
-                            <dt className="font-semibold uppercase tracking-[0.16em] text-[#59706c]">
+                            <dt className="font-semibold uppercase tracking-[0.16em] text-[var(--shopify-muted)]">
                               Messages
                             </dt>
                             <dd className="mt-1">{conversation.messageCount}</dd>
                           </div>
                           <div>
-                            <dt className="font-semibold uppercase tracking-[0.16em] text-[#59706c]">
+                            <dt className="font-semibold uppercase tracking-[0.16em] text-[var(--shopify-muted)]">
                               Support email shown
                             </dt>
                             <dd className="mt-1">
@@ -2398,7 +2398,7 @@ export default function ShopifyEmbeddedShell({
                   })}
                 </div>
 
-                <div className="rounded-lg border border-[#dbe3df] bg-[#f9fbf8] px-4 py-4">
+                <div className="rounded-lg border border-[var(--shopify-border)] bg-[var(--shopify-inset)] px-4 py-4">
                   {selectedConversationLoading ? (
                     <EmptyPanel message="Loading the selected conversation thread…" />
                   ) : selectedConversationError ? (
@@ -2409,10 +2409,10 @@ export default function ShopifyEmbeddedShell({
                     <div className="space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59706c]">
+                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--shopify-muted)]">
                             Conversation thread
                           </p>
-                          <p className="mt-2 break-all text-sm font-medium text-[#0d1b20]">
+                          <p className="mt-2 break-all text-sm font-medium text-[var(--shopify-text)]">
                             {selectedConversation.sessionId}
                           </p>
                         </div>
@@ -2442,9 +2442,9 @@ export default function ShopifyEmbeddedShell({
                         </div>
                       </div>
 
-                      <dl className="grid gap-3 text-xs text-[#59706c] sm:grid-cols-2">
+                      <dl className="grid gap-3 text-xs text-[var(--shopify-muted)] sm:grid-cols-2">
                         <div>
-                          <dt className="font-semibold uppercase tracking-[0.16em] text-[#59706c]">
+                          <dt className="font-semibold uppercase tracking-[0.16em] text-[var(--shopify-muted)]">
                             Started
                           </dt>
                           <dd className="mt-1">
@@ -2452,7 +2452,7 @@ export default function ShopifyEmbeddedShell({
                           </dd>
                         </div>
                         <div>
-                          <dt className="font-semibold uppercase tracking-[0.16em] text-[#59706c]">
+                          <dt className="font-semibold uppercase tracking-[0.16em] text-[var(--shopify-muted)]">
                             Last activity
                           </dt>
                           <dd className="mt-1">
@@ -2467,23 +2467,23 @@ export default function ShopifyEmbeddedShell({
                             key={message.id}
                             className={`rounded-lg border px-4 py-3 ${
                               message.role === "assistant"
-                                ? "border-[#dbe3df] bg-white"
-                                : "border-[#d7def7] bg-[#f7f8ff]"
+                                ? "border-[var(--shopify-border)] bg-[var(--shopify-surface)]"
+                                : "border-[var(--shopify-accent-border)] bg-[var(--shopify-accent-bg)]"
                             }`}
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#59706c]">
+                              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--shopify-muted)]">
                                 {formatConversationRole(message.role)}
                               </p>
-                              <p className="text-xs text-[#59706c]">
+                              <p className="text-xs text-[var(--shopify-muted)]">
                                 {formatTimestamp(message.createdAt)}
                               </p>
                             </div>
-                            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#0d1b20]">
+                            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[var(--shopify-text)]">
                               {message.message}
                             </p>
                             {message.pageUrl ? (
-                              <p className="mt-3 break-all text-xs text-[#59706c]">
+                              <p className="mt-3 break-all text-xs text-[var(--shopify-muted)]">
                                 Page: {message.pageUrl}
                               </p>
                             ) : null}
@@ -2504,11 +2504,11 @@ export default function ShopifyEmbeddedShell({
 
         <SectionCard id="payments" title="Payment readiness" description="Pending Shopify payments integration.">
           <StatusPill tone="neutral">Payments pending</StatusPill>
-          <p className="mt-4 text-sm leading-6 text-[#59706c]">Stackaura is connected to your store. Accepting payments at Shopify checkout still requires Shopify Payments Partner approval, a payment integration, and a successful checkout test. Payment activation is not available yet.</p>
+          <p className="mt-4 text-sm leading-6 text-[var(--shopify-muted)]">Stackaura is connected to your store. Accepting payments at Shopify checkout still requires Shopify Payments Partner approval, a payment integration, and a successful checkout test. Payment activation is not available yet.</p>
         </SectionCard>
-        <details id="advanced" className="rounded-xl border border-[#dbe3df] bg-white p-5">
-          <summary className="cursor-pointer font-semibold text-[#0d1b20]">Advanced settings</summary>
-          <p className="my-4 text-sm text-[#59706c]">Store permissions, authentication status, webhooks, product diagnostics, and connection troubleshooting.</p>
+        <details id="advanced" className="rounded-xl border border-[var(--shopify-border)] bg-[var(--shopify-surface)] p-5">
+          <summary className="cursor-pointer font-semibold text-[var(--shopify-text)]">Advanced settings</summary>
+          <p className="my-4 text-sm text-[var(--shopify-muted)]">Store permissions, authentication status, webhooks, product diagnostics, and connection troubleshooting.</p>
           {advancedContent}
         </details>
       </div>
@@ -2516,7 +2516,7 @@ export default function ShopifyEmbeddedShell({
   );
 
   return (
-    <main className="min-h-screen bg-[#e7f2ec] px-4 py-5 text-[#0d1b20] sm:px-6 sm:py-8 [&_button]:min-h-11 [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-4 [&_button]:focus-visible:outline-[#217a64] [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-[#217a64] [&_dd]:break-words">
+    <main className="shopify-embedded-shell min-h-screen bg-[var(--shopify-page)] px-4 py-5 text-[var(--shopify-text)] sm:px-6 sm:py-8 [&_button]:min-h-11 [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-4 [&_button]:focus-visible:outline-[#217a64] [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-[#217a64] [&_dd]:break-words">
       <div className="mx-auto flex max-w-6xl flex-col gap-6">
         <header className="relative overflow-hidden rounded-xl border border-[#29413b] bg-[#0d1b20] px-5 py-6 text-white sm:px-8 sm:py-8 [&_button:last-child]:text-[#dce9e2] [&_button:last-child]:hover:bg-[#20332f]">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -2572,7 +2572,7 @@ export default function ShopifyEmbeddedShell({
         ) : null}
 
         {!status && loading ? (
-          <section className="rounded-xl border border-[#dbe3df] bg-white px-6 py-8 shadow-none">
+          <section className="rounded-xl border border-[var(--shopify-border)] bg-[var(--shopify-surface)] px-6 py-8 shadow-none">
             <EmptyPanel message="Loading the Shopify merchant console…" />
           </section>
         ) : view === "home" ? (
