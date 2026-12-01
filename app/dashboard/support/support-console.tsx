@@ -6,7 +6,6 @@ import { apiFetch } from "../../lib/api";
 import {
   cn,
   lightProductCompactGhostButtonClass,
-  lightProductCompactPrimaryButtonClass,
   lightProductInsetPanelClass,
   lightProductPanelClass,
   lightProductSectionEyebrowClass,
@@ -165,10 +164,9 @@ type MerchantContext = {
 };
 
 const suggestionPrompts = [
-  "Why is my checkout failing?",
-  "How do I connect Ozow?",
-  "Where is my API key?",
-  "Why is my account pending?",
+  "How does checkout work?",
+  "Help with a payment",
+  "Getting started",
 ];
 
 function formatDateTime(value: string | null | undefined) {
@@ -284,19 +282,6 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
         setMerchantContext(data.merchantContext);
         setConversations(data.conversations);
 
-        if (data.conversations[0]?.id) {
-          const detail = (await apiFetch(
-            `/v1/support/conversations/${data.conversations[0].id}`,
-          )) as {
-            merchantContext: MerchantContext;
-            conversation: ConversationDetail;
-          };
-
-          setMerchantContext(detail.merchantContext);
-          setActiveConversation(detail.conversation);
-        } else {
-          setActiveConversation(null);
-        }
       } catch (loadError) {
         setError(normalizeErrorMessage(loadError));
       } finally {
@@ -438,15 +423,15 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
   const disabled = !merchant?.id;
 
   return (
-    <section className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_380px]">
-      <div className="shopify-embedded-shell min-w-0 overflow-hidden rounded-3xl border border-[var(--shopify-border)] bg-[var(--shopify-surface)] text-[var(--shopify-text)]">
+    <section className="shopify-embedded-shell mt-8 min-w-0 space-y-5">
+      <div className="shopify-embedded-shell min-w-0 overflow-hidden border border-[var(--shopify-border)] bg-[var(--shopify-surface)] text-[var(--shopify-text)]" style={{ borderRadius: 24 }}>
         <div className="border-b border-[var(--shopify-border)] px-5 py-5 sm:px-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <Sparkles size={24} className="text-[var(--shopify-link)]" aria-hidden="true" />
               <div>
                 <h2 className="font-semibold">Stackaura Assistant</h2>
-                <p className="text-sm text-[var(--shopify-muted)]">{merchantBadge}</p>
+                <p className="text-sm text-[var(--shopify-muted)]">Your space for support</p>
               </div>
             </div>
 
@@ -460,21 +445,9 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
                   setError(null);
                   setSuccess(null);
                 }}
-                className={lightProductCompactGhostButtonClass}
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--shopify-border)] px-4 py-2 text-sm hover:bg-[var(--shopify-inset)] disabled:opacity-50"
               >
                 <Plus size={16} aria-hidden="true" /> New chat
-              </button>
-              <span className={lightProductStatusPillClass("success")}>Read only</span>
-              <button
-                type="button"
-                onClick={escalateConversation}
-                disabled={!activeConversationId || escalating}
-                className={cn(
-                  lightProductCompactPrimaryButtonClass,
-                  (!activeConversationId || escalating) && "cursor-not-allowed opacity-60",
-                )}
-              >
-                {escalating ? "Escalating..." : "Escalate to human"}
               </button>
             </div>
           </div>
@@ -492,38 +465,7 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
           ) : null}
         </div>
 
-        <details className="border-b border-[var(--shopify-border)] px-5 py-3 sm:px-6">
-          <summary className="cursor-pointer text-sm text-[var(--shopify-muted)]">Conversation history</summary>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {conversations.length === 0 ? (
-              <span className="text-sm text-[#6b7c93]">
-                {loading ? "Loading conversations..." : "No support conversations yet."}
-              </span>
-            ) : (
-              conversations.map((conversation) => (
-                <button
-                  key={conversation.id}
-                  type="button"
-                  disabled={loading || sending || escalating || listening}
-                  onClick={() => void openConversation(conversation.id)}
-                  className={cn(
-                    lightProductCompactGhostButtonClass,
-                    "max-w-full rounded-2xl px-4 py-3 text-left",
-                    activeConversationId === conversation.id &&
-                      "border-white/56 bg-[linear-gradient(180deg,rgba(122,115,255,0.18),rgba(160,233,255,0.16))] text-[#0a2540]",
-                  )}
-                >
-                  <div className="truncate text-sm font-semibold">{conversation.title}</div>
-                  <div className="mt-1 truncate text-xs text-[#6b7c93]">
-                    {conversation.preview || "Conversation ready"}
-                  </div>
-                </button>
-              ))
-            )}
-          </div>
-        </details>
-
-        <div ref={thread} role="log" aria-label="Support conversation" className="min-h-80 max-h-[56vh] space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+        <div ref={thread} role="log" aria-label="Support conversation" className={cn("px-5 sm:px-8", activeConversation ? "max-h-[58vh] min-h-80 space-y-4 overflow-y-auto py-6" : "grid min-h-[min(54vh,420px)] place-items-center")}>
           {activeConversation?.messages?.length ? (
             activeConversation.messages.map((message) => {
               const assistant = message.role === "ASSISTANT";
@@ -569,13 +511,13 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
               );
             })
           ) : (
-            <div className="mx-auto max-w-xl px-3 py-10 text-center sm:py-14">
+            <div className="mx-auto max-w-xl px-3 py-10 text-center sm:py-12">
               <div className="mx-auto mb-7 grid size-24 place-items-center rounded-full bg-gradient-to-br from-[#c4f879] via-[#67d8b1] to-[#217a64] text-emerald-950 shadow-[0_0_55px_#67d8b133]">
                 <Sparkles size={36} aria-hidden="true" />
               </div>
               <h3 className="text-3xl font-semibold">How can I help you today?</h3>
               <p className="mt-3 text-sm text-[var(--shopify-muted)]">
-                Ask about checkout, connected gateways, or getting started.
+                Hi there, how can we help you today?
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
             {suggestionPrompts.map((prompt) => (
@@ -585,8 +527,7 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
                 disabled={disabled || sending}
                 onClick={() => setInput(prompt)}
                 className={cn(
-                  lightProductCompactGhostButtonClass,
-                  "rounded-full px-4 py-2 text-sm",
+                  "rounded-full border border-[var(--shopify-border)] px-4 py-2 text-sm hover:bg-[var(--shopify-inset)]",
                   (disabled || sending) && "cursor-not-allowed opacity-60",
                 )}
               >
@@ -598,12 +539,12 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
           )}
         </div>
 
-        <form className="mx-auto max-w-3xl px-5 pb-6 sm:px-8" onSubmit={(event) => {
+        <form className="mx-auto max-w-[880px] px-5 pb-6 sm:px-8" onSubmit={(event) => {
           event.preventDefault();
           void sendMessage(input);
         }}>
-          <div className="rounded-2xl bg-gradient-to-r from-[#c4f879] to-[#67d8b1] p-px focus-within:ring-2 focus-within:ring-emerald-500">
-            <div className="flex items-end gap-2 rounded-2xl bg-[var(--shopify-surface)] p-3">
+          <div className="focus-within:ring-2 focus-within:ring-emerald-500" style={{ borderRadius: 18, backgroundImage: "linear-gradient(100deg, #c4f879, #67d8b1)", padding: 1 }}>
+            <div className="flex items-center gap-2 bg-[var(--shopify-surface)] p-3" style={{ borderRadius: 17 }}>
               <label htmlFor="support-message" className="sr-only">Message</label>
               <textarea id="support-message" value={input} rows={2}
                 onChange={(event) => setInput(event.target.value)}
@@ -626,11 +567,54 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
               </button>
             </div>
           </div>
+          <p className="mt-3 text-center text-xs text-[var(--shopify-muted)]">AI can make mistakes. Check important details with your support team.</p>
+          {activeConversationId && (
+            <button type="button" onClick={escalateConversation} disabled={escalating || sending}
+              className="mx-auto mt-3 block text-sm text-[var(--shopify-link)] underline disabled:opacity-50">
+              {escalating ? "Escalating…" : "Escalate to human"}
+            </button>
+          )}
           {sending && <p role="status" className="mt-2 text-sm text-[var(--shopify-muted)]">Stackaura Assistant is replying…</p>}
         </form>
       </div>
 
-      <aside className="space-y-6">
+        <details className="rounded-2xl border border-[var(--shopify-border)] px-5 py-4">
+          <summary className="cursor-pointer text-sm text-[var(--shopify-muted)]">Conversation history</summary>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {conversations.length === 0 ? (
+              <span className="text-sm text-[#6b7c93]">
+                {loading ? "Loading conversations..." : "No support conversations yet."}
+              </span>
+            ) : (
+              conversations.map((conversation) => (
+                <button
+                  key={conversation.id}
+                  type="button"
+                  disabled={loading || sending || escalating || listening}
+                  onClick={() => void openConversation(conversation.id)}
+                  className={cn(
+                    lightProductCompactGhostButtonClass,
+                    "max-w-full rounded-2xl px-4 py-3 text-left",
+                    activeConversationId === conversation.id &&
+                      "border-white/56 bg-[linear-gradient(180deg,rgba(122,115,255,0.18),rgba(160,233,255,0.16))] text-[#0a2540]",
+                  )}
+                >
+                  <div className="truncate text-sm font-semibold">{conversation.title}</div>
+                  <div className="mt-1 truncate text-xs text-[#6b7c93]">
+                    {conversation.preview || "Conversation ready"}
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </details>
+
+      <details className="rounded-2xl border border-[var(--shopify-border)] px-5 py-4">
+        <summary className="cursor-pointer text-sm text-[var(--shopify-muted)]">Merchant context and support</summary>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-sm text-[var(--shopify-muted)]">{merchantBadge}</span>
+        </div>
+        <aside className="mt-4 grid gap-4 md:grid-cols-2">
         <div className={cn(lightProductPanelClass, "p-5")}>
           <div className={lightProductSectionEyebrowClass}>Merchant context</div>
           <div className="mt-3 text-xl font-semibold text-[#0a2540]">
@@ -771,7 +755,8 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
             separate at info@stackaura.co.za.
           </div>
         </div>
-      </aside>
+        </aside>
+      </details>
     </section>
   );
 }
