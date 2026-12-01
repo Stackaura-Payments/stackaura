@@ -120,7 +120,7 @@ export default function IndividualVerificationForm({ merchantId, canEdit }: { me
       : !sandbox && !live ? <p>Individual identity verification is not available for this workspace yet.</p>
       : <>
         {live && <div className="space-y-3">
-          <p className="console-muted text-sm">Live pilot: Sumsub will collect your identity document and a selfie for an identity and liveness check.</p>
+          <p className="console-muted text-sm">Sumsub will collect your identity document and a selfie to verify your identity and check liveness.</p>
           <div className="flex flex-wrap gap-3">
             <button type="button" disabled={sandboxBusy} onClick={() => void representativeCheck(true, true)} className="console-button console-button-primary">Continue to live identity check</button>
             <button type="button" disabled={sandboxBusy} onClick={() => void representativeCheck(false, true)} className="console-button console-button-secondary">Refresh live result</button>
