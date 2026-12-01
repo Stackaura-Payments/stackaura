@@ -16,7 +16,7 @@ export default function WorkspaceForm({ email }: { email: string }) {
       const response = await fetch("/api/proxy/v1/auth/workspace", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ businessName: name }) });
       const data = await response.json();
       if (!response.ok) throw new Error(typeof data.message === "string" ? data.message : "Workspace could not be created.");
-      window.location.assign("/dashboard/verification");
+      window.location.assign("/dashboard/verification/individual");
     } catch (err) { setError(err instanceof Error ? err.message : "Please try again."); setBusy(false); }
   }
   return <form onSubmit={submit} className="mt-6 space-y-5">
