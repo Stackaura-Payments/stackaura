@@ -344,7 +344,7 @@ export default function SignupClient({
       setFieldErrors({});
       setSubmitState("success");
       await new Promise((resolve) => setTimeout(resolve, 700));
-      router.replace("/dashboard");
+      router.replace("/dashboard/verification/individual");
       router.refresh();
     } catch (signupError: unknown) {
       let mapped: { field: keyof SignupFields; message: string } = {
@@ -423,7 +423,7 @@ export default function SignupClient({
       <AuthFormFrame
         eyebrow="Create account"
         title="Open your merchant workspace"
-        description="Create your account, step into the dashboard, and start building on a payment orchestration layer designed for routing, fallback, and merchant growth."
+        description="Create your account, then continue to Individual Verification before setting up your business profile."
         status="Choose your plan"
         statusTone="muted"
       >
