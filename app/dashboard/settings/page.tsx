@@ -152,8 +152,8 @@ export default async function DashboardSettingsPage() {
           </div>
 
           <div className="mt-5 flex flex-col gap-3">
-            <Link href="/dashboard/verification" className={publicSecondaryButtonClass}>
-              Business verification
+            <Link href="/dashboard/verification/individual" className={publicSecondaryButtonClass}>
+              Verification
             </Link>
             <Link href="/dashboard/api-keys" className={publicSecondaryButtonClass}>
               Review developer keys

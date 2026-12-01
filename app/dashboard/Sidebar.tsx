@@ -60,9 +60,10 @@ export default function Sidebar({ collapsed, mobileOpen, onCollapseToggle, onClo
         {groups.map(group => <div key={group.label}>
           <p className={cn("console-muted mb-2 px-3 text-[10px] font-semibold uppercase", collapsed && "lg:sr-only")}>{group.label}</p>
           <div className="space-y-1">{dashboardNavItems.filter(item => group.icons.includes(item.icon)).map(item => {
-            const active = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
+            const activePath = item.icon === "verification" ? "/dashboard/verification" : item.href;
+            const active = pathname === activePath || (activePath !== "/dashboard" && pathname.startsWith(activePath + "/"));
             const Icon = icons[item.icon];
-            return <Link key={item.href} href={item.href} onClick={onCloseMobile} aria-current={active ? "page" : undefined} title={item.label} className={cn(lightProductNavItemClass(active), collapsed && "lg:justify-center lg:px-0")}>
+            return <Link key={item.href} href={item.href} onClick={onCloseMobile} aria-current={pathname === item.href ? "page" : active ? "location" : undefined} title={item.icon === "verification" ? item.shortLabel : item.label} className={cn(lightProductNavItemClass(active), collapsed && "lg:justify-center lg:px-0")}>
               <Icon className="size-[18px] shrink-0" aria-hidden="true" />
               <span className={cn("truncate", collapsed && "lg:sr-only")}>{item.shortLabel}</span>
             </Link>;

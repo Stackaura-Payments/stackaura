@@ -34,7 +34,7 @@ export const dashboardNavItems: DashboardNavItem[] = [
   { href: "/dashboard/api-keys", label: "API Keys", shortLabel: "API Keys", icon: "api" },
   { href: "/dashboard/gateways", label: "Gateways", shortLabel: "Gateways", icon: "gateways" },
   { href: "/dashboard/settings", label: "Settings", shortLabel: "Settings", icon: "settings" },
-  { href: "/dashboard/verification", label: "Business Verification", shortLabel: "Verification", icon: "verification" },
+  { href: "/dashboard/verification/individual", label: "Individual Verification", shortLabel: "Verification", icon: "verification" },
 ];
 
 export function resolveDashboardTitle(pathname: string) {

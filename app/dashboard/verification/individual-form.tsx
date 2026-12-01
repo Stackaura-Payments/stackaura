@@ -136,6 +136,10 @@ export default function IndividualVerificationForm({ merchantId, canEdit }: { me
         </>}
         <p role="status" className="text-sm">{sandboxStatus}</p>
       </>}
-    <Link href="/dashboard/verification" className="console-button console-button-secondary inline-flex">Continue to Business Verification</Link>
+    {!loading && !loadFailed && (!live || !canEdit) && (
+      <Link href="/dashboard/verification" className="console-button console-button-secondary inline-flex">
+        Continue to Business Verification
+      </Link>
+    )}
   </section>;
 }
