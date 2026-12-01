@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export default function IndividualVerificationForm({ merchantId, canEdit }: { merchantId: string; canEdit: boolean }) {
+  const [live, setLive] = useState(false);
   const [sandbox, setSandbox] = useState(false);
   const [sandboxStatus, setSandboxStatus] = useState("");
   const [sandboxBusy, setSandboxBusy] = useState(false);
@@ -18,7 +19,10 @@ export default function IndividualVerificationForm({ merchantId, canEdit }: { me
         const res = await fetch(path, { cache: "no-store", signal: controller.signal });
         if (!res.ok) throw new Error();
         const data = await res.json();
-        if (!controller.signal.aborted) setSandbox(data.representativeSandboxAvailable === true);
+        if (!controller.signal.aborted) {
+          setSandbox(data.representativeSandboxAvailable === true);
+          setLive(data.representativeLiveAvailable === true);
+        }
       } catch {
         if (!controller.signal.aborted) setLoadFailed(true);
       } finally {
@@ -29,12 +33,12 @@ export default function IndividualVerificationForm({ merchantId, canEdit }: { me
     return () => controller.abort();
   }, [path]);
 
-  async function representativeCheck(start: boolean) {
+  async function representativeCheck(start: boolean, real = false) {
     if (sandboxBusy) return;
     setSandboxBusy(true);
     setSandboxStatus("");
     try {
-      const res = await fetch(`${path}/representative-sandbox`, start ? {
+      const res = await fetch(`${path}/representative-${real ? "live" : "sandbox"}`, start ? {
         method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
       } : { cache: "no-store" });
       if (!res.ok) throw new Error();
@@ -46,12 +50,13 @@ export default function IndividualVerificationForm({ merchantId, canEdit }: { me
       } else {
         const labels: Record<string, string> = {
           NOT_STARTED: "Not started", IN_PROGRESS: "In progress", PENDING: "Pending",
+          APPROVED: "Live identity result: Approved", REJECTED: "Live identity result: Rejected",
           SIMULATED_APPROVED: "Sandbox result: Approved", SIMULATED_REJECTED: "Sandbox result: Rejected",
         };
         setSandboxStatus(labels[data.status] ?? "Status unavailable");
       }
     } catch {
-      setSandboxStatus("Sumsub Sandbox is unavailable. Try again shortly.");
+      setSandboxStatus("Sumsub is unavailable. Try again shortly.");
     } finally {
       setSandboxBusy(false);
     }
@@ -60,13 +65,22 @@ export default function IndividualVerificationForm({ merchantId, canEdit }: { me
     {loading ? <p role="status">Checking identity verification availability…</p>
       : loadFailed ? <p role="alert">Couldn’t load identity verification. Refresh this page to retry.</p>
       : !canEdit ? <p>Only the workspace owner can start the representative identity check.</p>
-      : !sandbox ? <p>Individual identity verification is not available for this workspace yet.</p>
+      : !sandbox && !live ? <p>Individual identity verification is not available for this workspace yet.</p>
       : <>
+        {live && <div className="space-y-3">
+          <p className="console-muted text-sm">Live pilot: Sumsub will collect your identity document and a selfie for an identity and liveness check.</p>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" disabled={sandboxBusy} onClick={() => void representativeCheck(true, true)} className="console-button console-button-primary">Continue to live identity check</button>
+            <button type="button" disabled={sandboxBusy} onClick={() => void representativeCheck(false, true)} className="console-button console-button-secondary">Refresh live result</button>
+          </div>
+        </div>}
+        {sandbox && <>
         <p className="console-muted text-sm">This Sumsub Sandbox test uses simulated results. Use sample data only.</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" disabled={sandboxBusy} onClick={() => void representativeCheck(true)} className="console-button console-button-primary">Open Sumsub Sandbox</button>
           <button type="button" disabled={sandboxBusy} onClick={() => void representativeCheck(false)} className="console-button console-button-secondary">Refresh result</button>
         </div>
+        </>}
         <p role="status" className="text-sm">{sandboxStatus}</p>
       </>}
     <Link href="/dashboard/verification" className="console-button console-button-secondary inline-flex">Continue to Business Verification</Link>

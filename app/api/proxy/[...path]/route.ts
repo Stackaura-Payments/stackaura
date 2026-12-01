@@ -5,8 +5,8 @@ import { isSameOriginRequest } from "@/app/lib/request-origin";
 const ALLOWED_PROXY_ROUTES = [
   { method: "POST", pattern: /^v1\/auth\/workspace$/ },
   { method: "GET", pattern: /^v1\/merchants\/[^/]+\/business-verification$/ },
-  { method: "GET", pattern: /^v1\/merchants\/[^/]+\/business-verification\/representative-sandbox$/ },
-  { method: "POST", pattern: /^v1\/merchants\/[^/]+\/business-verification\/representative-sandbox$/ },
+  { method: "GET", pattern: /^v1\/merchants\/[^/]+\/business-verification\/representative-(?:sandbox|live)$/ },
+  { method: "POST", pattern: /^v1\/merchants\/[^/]+\/business-verification\/representative-(?:sandbox|live)$/ },
   { method: "POST", pattern: /^v1\/merchants\/[^/]+\/business-verification(?:\/submit)?$/ },
   { method: "GET", pattern: /^v1\/merchants\/[^/]+\/api-keys$/ },
   { method: "POST", pattern: /^v1\/merchants\/[^/]+\/api-keys$/ },
