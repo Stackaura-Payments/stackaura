@@ -1,16 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Mic, Plus, Sparkles, Square } from "lucide-react";
+import { ArrowUp, Mic, Plus, Sparkles, Square } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import {
   cn,
   lightProductCompactGhostButtonClass,
   lightProductCompactPrimaryButtonClass,
-  lightProductGhostButtonClass,
   lightProductInsetPanelClass,
-  lightProductInputClass,
-  lightProductMutedTextClass,
   lightProductPanelClass,
   lightProductSectionEyebrowClass,
   lightProductStatusPillClass,
@@ -442,16 +439,14 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
 
   return (
     <section className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_380px]">
-      <div className={cn(lightProductPanelClass, "overflow-hidden")}>
-        <div className="border-b border-white/45 px-5 py-5 sm:px-6">
+      <div className="shopify-embedded-shell min-w-0 overflow-hidden rounded-3xl border border-[var(--shopify-border)] bg-[var(--shopify-surface)] text-[var(--shopify-text)]">
+        <div className="border-b border-[var(--shopify-border)] px-5 py-5 sm:px-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <div className={lightProductSectionEyebrowClass}>Support assistant</div>
-              <div className="mt-3 text-2xl font-semibold text-[#0a2540]">
-                Merchant-aware AI support
-              </div>
-              <div className="mt-2 text-sm text-[#425466]">
-                {merchantBadge}
+            <div className="flex items-center gap-3">
+              <Sparkles size={24} className="text-[var(--shopify-link)]" aria-hidden="true" />
+              <div>
+                <h2 className="font-semibold">Stackaura Assistant</h2>
+                <p className="text-sm text-[var(--shopify-muted)]">{merchantBadge}</p>
               </div>
             </div>
 
@@ -484,24 +479,6 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
             </div>
           </div>
 
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {suggestionPrompts.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                disabled={disabled || sending}
-                onClick={() => void sendMessage(prompt)}
-                className={cn(
-                  lightProductCompactGhostButtonClass,
-                  "justify-start rounded-2xl px-4 py-3 text-left text-sm",
-                  (disabled || sending) && "cursor-not-allowed opacity-60",
-                )}
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-
           {error ? (
             <div className="mt-4 rounded-2xl border border-amber-300/70 bg-amber-50/85 px-4 py-3 text-sm text-amber-800">
               {error}
@@ -515,8 +492,9 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
           ) : null}
         </div>
 
-        <div className="border-b border-white/35 px-5 py-4 sm:px-6">
-          <div className="flex flex-wrap gap-2">
+        <details className="border-b border-[var(--shopify-border)] px-5 py-3 sm:px-6">
+          <summary className="cursor-pointer text-sm text-[var(--shopify-muted)]">Conversation history</summary>
+          <div className="mt-3 flex flex-wrap gap-2">
             {conversations.length === 0 ? (
               <span className="text-sm text-[#6b7c93]">
                 {loading ? "Loading conversations..." : "No support conversations yet."}
@@ -543,7 +521,7 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
               ))
             )}
           </div>
-        </div>
+        </details>
 
         <div ref={thread} role="log" aria-label="Support conversation" className="min-h-80 max-h-[56vh] space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
           {activeConversation?.messages?.length ? (
@@ -554,21 +532,20 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
                 <div
                   key={message.id}
                   className={cn(
-                    lightProductInsetPanelClass,
-                    "w-fit max-w-[90%] p-4 sm:max-w-[78%]",
+                    "w-fit max-w-[90%] rounded-2xl px-5 py-3 sm:max-w-[78%]",
                     assistant
-                      ? "border-white/50 bg-[linear-gradient(180deg,rgba(255,255,255,0.38),rgba(238,246,250,0.22))]"
-                      : "ml-auto border-[#b8b2ff]/45 bg-[linear-gradient(180deg,rgba(122,115,255,0.12),rgba(160,233,255,0.10))]",
+                      ? "border border-[var(--shopify-border)] bg-[var(--shopify-inset)]"
+                      : "ml-auto bg-[#217a64] text-white",
                   )}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <div className="text-xs uppercase tracking-[0.2em] text-[#6b7c93]">
+                    <div className="text-xs font-medium opacity-80">
                       {assistant ? "Stackaura AI" : "You"}
                     </div>
-                    <div className="text-xs text-[#6b7c93]">{formatDateTime(message.createdAt)}</div>
+                    <div className="text-xs opacity-80">{formatDateTime(message.createdAt)}</div>
                   </div>
 
-                  <div className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#0a2540]">
+                  <div className="mt-3 whitespace-pre-wrap break-words text-sm leading-7">
                     {message.content}
                   </div>
 
@@ -592,58 +569,64 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
               );
             })
           ) : (
-            <div className="mx-auto max-w-lg px-6 py-12 text-center">
-              <div className="mx-auto mb-5 grid size-16 place-items-center rounded-full bg-gradient-to-br from-lime-200 to-emerald-400 text-emerald-950"><Sparkles aria-hidden="true" /></div>
-              <div className="text-lg font-semibold text-[#0a2540]">
-                How can I help you today?
+            <div className="mx-auto max-w-xl px-3 py-10 text-center sm:py-14">
+              <div className="mx-auto mb-7 grid size-24 place-items-center rounded-full bg-gradient-to-br from-[#c4f879] via-[#67d8b1] to-[#217a64] text-emerald-950 shadow-[0_0_55px_#67d8b133]">
+                <Sparkles size={36} aria-hidden="true" />
               </div>
-              <p className={cn(lightProductMutedTextClass, "mt-3")}>
-                Ask about setup, integration, gateway configuration, account status, payment
-                errors, or payout visibility. If the issue needs a person, use the visible
-                escalation action and the case will be routed to wesupport@stackaura.co.za.
+              <h3 className="text-3xl font-semibold">How can I help you today?</h3>
+              <p className="mt-3 text-sm text-[var(--shopify-muted)]">
+                Ask about checkout, connected gateways, or getting started.
               </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-2">
+            {suggestionPrompts.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                disabled={disabled || sending}
+                onClick={() => setInput(prompt)}
+                className={cn(
+                  lightProductCompactGhostButtonClass,
+                  "rounded-full px-4 py-2 text-sm",
+                  (disabled || sending) && "cursor-not-allowed opacity-60",
+                )}
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
             </div>
           )}
         </div>
 
-        <form className="border-t border-white/40 px-5 py-5 sm:px-6" onSubmit={(event) => {
+        <form className="mx-auto max-w-3xl px-5 pb-6 sm:px-8" onSubmit={(event) => {
           event.preventDefault();
           void sendMessage(input);
         }}>
-          <label htmlFor="support-message" className="block text-xs uppercase tracking-[0.22em] text-[#6b7c93]">
-            Message
-          </label>
-          <textarea
-            id="support-message"
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            placeholder={disabled ? "Select a merchant workspace first" : "Ask Stackaura Support AI..."}
-            disabled={disabled || sending}
-            rows={2}
-            className={cn(lightProductInputClass, "mt-3 min-h-[72px] resize-y")}
-          />
-
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-sm text-[#6b7c93]">
-              Human support escalations route through
-              {" "}
-              <strong>{merchantContext?.supportInboxEmail || "wesupport@stackaura.co.za"}</strong>.
-            </div>
-
-            <div className="flex flex-wrap gap-2">
+          <div className="rounded-2xl bg-gradient-to-r from-[#c4f879] to-[#67d8b1] p-px focus-within:ring-2 focus-within:ring-emerald-500">
+            <div className="flex items-end gap-2 rounded-2xl bg-[var(--shopify-surface)] p-3">
+              <label htmlFor="support-message" className="sr-only">Message</label>
+              <textarea id="support-message" value={input} rows={2}
+                onChange={(event) => setInput(event.target.value)}
+                placeholder={disabled ? "Select a merchant workspace first" : "Ask about your merchant workspace…"}
+                disabled={disabled || sending}
+                className="min-w-0 flex-1 resize-none bg-transparent p-2 text-sm outline-none"
+              />
               {voiceAvailable && (
-                <button type="button" className={lightProductCompactGhostButtonClass}
-                  disabled={disabled || sending} aria-pressed={listening} onClick={toggleVoice}>
-                  {listening ? <Square size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
-                  {listening ? "Stop listening" : "Dictate"}
+                <button type="button" disabled={disabled || sending} aria-pressed={listening}
+                  aria-label={listening ? "Stop dictation" : "Dictate"}
+                  className="rounded-full border border-[var(--shopify-border)] p-3 disabled:opacity-50"
+                  onClick={toggleVoice}>
+                  {listening ? <Square size={18} /> : <Mic size={18} />}
                 </button>
               )}
-              <button type="submit" className={lightProductGhostButtonClass}
+              <button type="submit" aria-label="Send message"
+                className="rounded-full bg-[#217a64] p-3 text-white disabled:opacity-40"
                 disabled={disabled || sending || listening || !input.trim()}>
-                {sending ? "Sending…" : "Send message"}
+                <ArrowUp size={18} aria-hidden="true" />
               </button>
             </div>
           </div>
+          {sending && <p role="status" className="mt-2 text-sm text-[var(--shopify-muted)]">Stackaura Assistant is replying…</p>}
         </form>
       </div>
 
