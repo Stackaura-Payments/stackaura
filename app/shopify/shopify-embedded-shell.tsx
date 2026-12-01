@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SupportAgentChat from "./support-agent-chat";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
@@ -2567,7 +2568,13 @@ export default function ShopifyEmbeddedShell({
         ) : view === "home" ? (
           overviewContent
         ) : (
-          settingsContent
+          <div className="space-y-6">
+            <SupportAgentChat key={connection?.shopDomain || embeddedContext.shopParam || "none"} shop={connection?.shopDomain || embeddedContext.shopParam || ""} enabled={Boolean(supportAgent?.enabled)} greeting={supportAgent?.greetingMessage} />
+            <details className="rounded-xl border border-[var(--shopify-border)] p-5">
+              <summary className="cursor-pointer font-medium">Agent settings and storefront setup</summary>
+              <div className="mt-6">{settingsContent}</div>
+            </details>
+          </div>
         )}
       </div>
     </main>
