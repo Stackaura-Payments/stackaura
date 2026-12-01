@@ -98,6 +98,7 @@ export default async function DashboardSupportPage() {
       </section>
 
       <SupportConsole
+        key={selectedMerchant?.id ?? "no-merchant"}
         merchant={
           selectedMerchant
             ? {
