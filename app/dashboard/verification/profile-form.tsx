@@ -22,6 +22,9 @@ export default function BusinessProfileForm({ merchantId, canEdit }: { merchantI
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [sandbox, setSandbox] = useState(false);
+  const [sandboxStatus, setSandboxStatus] = useState("");
+  const [sandboxBusy, setSandboxBusy] = useState(false);
   const path = `/api/proxy/v1/merchants/${encodeURIComponent(merchantId)}/business-verification`;
   const load = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -30,6 +33,7 @@ export default function BusinessProfileForm({ merchantId, canEdit }: { merchantI
       if (!res.ok) throw new Error("Business profile is unavailable. Please try again.");
       if (signal?.aborted) return;
       setProfile(data.profile ? Object.fromEntries(fields.map(({ key }) => [key, data.profile[key] ?? ""])) as Profile : blank);
+      setSandbox(data.representativeSandboxAvailable === true);
       setStatus(data.profile?.status ?? "DRAFT"); setReady(true); setError("");
     } catch (err) { if (!signal?.aborted) setError(err instanceof Error ? err.message : "Unable to load profile."); }
   }, [path]);
@@ -46,10 +50,37 @@ export default function BusinessProfileForm({ merchantId, canEdit }: { merchantI
     } catch (err) { setError(err instanceof Error ? err.message : "Please try again."); }
     finally { setBusy(false); }
   }
+  async function representativeCheck(start: boolean) {
+    if (sandboxBusy) return;
+    setSandboxBusy(true);
+    setSandboxStatus("");
+    try {
+      const res = await fetch(`${path}/representative-sandbox`, start ? {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+      } : { cache: "no-store" });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      if (start) {
+        const url = new URL(data.url);
+        if (url.origin !== "https://in.sumsub.com" || !url.pathname.startsWith("/websdk/p/")) throw new Error();
+        window.location.assign(url.href);
+      } else {
+        const labels: Record<string, string> = {
+          NOT_STARTED: "Not started", IN_PROGRESS: "In progress", PENDING: "Pending",
+          SIMULATED_APPROVED: "Sandbox result: Approved", SIMULATED_REJECTED: "Sandbox result: Rejected",
+        };
+        setSandboxStatus(labels[data.status] ?? "Status unavailable");
+      }
+    } catch {
+      setSandboxStatus("Sumsub Sandbox is unavailable. Try again shortly.");
+    } finally {
+      setSandboxBusy(false);
+    }
+  }
   function submit(event: FormEvent) { event.preventDefault(); void save(true); }
   return <section className="console-panel p-5 sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Business details</h2><span className="console-status console-status-muted">{ready ? statuses[status] ?? "Status unavailable" : "Loading"}</span></div>
-    <p className="console-muted mt-4 text-sm leading-6">Automated company and identity checks are not connected yet. Submitting this profile records your details only; it does not approve your business or replace payment-provider onboarding. Do not include identity numbers, bank details, or documents.</p>
+    <p className="console-muted mt-4 text-sm leading-6">Automated company verification is not connected yet. Submitting this profile records your details only; it does not approve your business or replace payment-provider onboarding. Do not include identity numbers, bank details, or documents.</p>
     {!canEdit ? <p className="console-muted mt-3 text-sm">Only the workspace owner can edit this profile.</p> : null}
     <form onSubmit={submit} className="mt-6 space-y-5">
       <fieldset disabled={!editable || busy} className="grid min-w-0 gap-5 sm:grid-cols-2">
@@ -62,5 +93,14 @@ export default function BusinessProfileForm({ merchantId, canEdit }: { merchantI
         {!ready && error ? <button type="button" onClick={() => void load()} className="console-button console-button-secondary inline-flex items-center gap-2"><RotateCw size={16} aria-hidden="true" />Retry</button> : null}
       </div>
     </form>
+    {sandbox && canEdit && <div className="mt-6 space-y-3 border-t pt-5">
+      <h2 className="text-lg font-semibold">Representative identity test</h2>
+      <p className="console-muted text-sm">Sumsub Sandbox uses simulated results. Use sample data only. This test does not verify the business or enable live payments.</p>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" disabled={sandboxBusy} onClick={() => void representativeCheck(true)} className="console-button console-button-primary">Open Sumsub Sandbox</button>
+        <button type="button" disabled={sandboxBusy} onClick={() => void representativeCheck(false)} className="console-button console-button-secondary">Refresh result</button>
+      </div>
+      <p role="status" className="text-sm">{sandboxStatus}</p>
+    </div>}
   </section>;
 }
