@@ -3,9 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+const resultLabels: Record<string, string> = {
+          NOT_STARTED: "Not started", IN_PROGRESS: "In progress", PENDING: "Pending",
+          APPROVED: "Live identity result: Approved", REJECTED: "Live identity result: Rejected",
+          SIMULATED_APPROVED: "Sandbox result: Approved", SIMULATED_REJECTED: "Sandbox result: Rejected",
+        };
+
 export default function IndividualVerificationForm({ merchantId, canEdit }: { merchantId: string; canEdit: boolean }) {
   const [live, setLive] = useState(false);
   const [sandbox, setSandbox] = useState(false);
+  const [liveStatus, setLiveStatus] = useState("");
   const [sandboxStatus, setSandboxStatus] = useState("");
   const [sandboxBusy, setSandboxBusy] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -22,6 +29,17 @@ export default function IndividualVerificationForm({ merchantId, canEdit }: { me
         if (!controller.signal.aborted) {
           setSandbox(data.representativeSandboxAvailable === true);
           setLive(data.representativeLiveAvailable === true);
+          if (data.representativeLiveAvailable === true && canEdit &&
+              new URLSearchParams(window.location.search).get("sumsubReturn") === "1") {
+            try {
+              const result = await fetch(`${path}/representative-live`, { cache: "no-store", signal: controller.signal });
+              if (!result.ok) throw new Error();
+              const status = (await result.json()).status;
+              if (!controller.signal.aborted) setLiveStatus(resultLabels[status] ?? "Status unavailable");
+            } catch {
+              if (!controller.signal.aborted) setLiveStatus("Couldn’t load the live result. Select Refresh live result to retry.");
+            }
+          }
         }
       } catch {
         if (!controller.signal.aborted) setLoadFailed(true);
@@ -31,12 +49,12 @@ export default function IndividualVerificationForm({ merchantId, canEdit }: { me
     }
     void load();
     return () => controller.abort();
-  }, [path]);
+  }, [path, canEdit]);
 
   async function representativeCheck(start: boolean, real = false) {
     if (sandboxBusy) return;
     setSandboxBusy(true);
-    setSandboxStatus("");
+    (real ? setLiveStatus : setSandboxStatus)("");
     try {
       const res = await fetch(`${path}/representative-${real ? "live" : "sandbox"}`, start ? {
         method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
@@ -48,15 +66,10 @@ export default function IndividualVerificationForm({ merchantId, canEdit }: { me
         if (url.origin !== "https://in.sumsub.com" || !url.pathname.startsWith("/websdk/p/")) throw new Error();
         window.location.assign(url.href);
       } else {
-        const labels: Record<string, string> = {
-          NOT_STARTED: "Not started", IN_PROGRESS: "In progress", PENDING: "Pending",
-          APPROVED: "Live identity result: Approved", REJECTED: "Live identity result: Rejected",
-          SIMULATED_APPROVED: "Sandbox result: Approved", SIMULATED_REJECTED: "Sandbox result: Rejected",
-        };
-        setSandboxStatus(labels[data.status] ?? "Status unavailable");
+        (real ? setLiveStatus : setSandboxStatus)(resultLabels[data.status] ?? "Status unavailable");
       }
     } catch {
-      setSandboxStatus("Sumsub is unavailable. Try again shortly.");
+      (real ? setLiveStatus : setSandboxStatus)("Sumsub is unavailable. Try again shortly.");
     } finally {
       setSandboxBusy(false);
     }
@@ -73,6 +86,7 @@ export default function IndividualVerificationForm({ merchantId, canEdit }: { me
             <button type="button" disabled={sandboxBusy} onClick={() => void representativeCheck(true, true)} className="console-button console-button-primary">Continue to live identity check</button>
             <button type="button" disabled={sandboxBusy} onClick={() => void representativeCheck(false, true)} className="console-button console-button-secondary">Refresh live result</button>
           </div>
+          <p role="status" className="text-sm">{liveStatus}</p>
         </div>}
         {sandbox && <>
         <p className="console-muted text-sm">This Sumsub Sandbox test uses simulated results. Use sample data only.</p>
