@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Mic, Plus, Sparkles, Square } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import {
   cn,
@@ -14,6 +15,25 @@ import {
   lightProductSectionEyebrowClass,
   lightProductStatusPillClass,
 } from "../console-ui";
+
+type VoiceRecognition = {
+  lang: string;
+  start(): void;
+  stop(): void;
+  abort(): void;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+};
+
+function voiceRecognitionConstructor() {
+  if (typeof window === "undefined") return;
+  const browser = window as Window & {
+    SpeechRecognition?: new () => VoiceRecognition;
+    webkitSpeechRecognition?: new () => VoiceRecognition;
+  };
+  return browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
+}
 
 type MerchantSeed = {
   id: string;
@@ -189,6 +209,59 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  const [voiceAvailable, setVoiceAvailable] = useState(false);
+  const [listening, setListening] = useState(false);
+  const voice = useRef<VoiceRecognition | null>(null);
+  const thread = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setVoiceAvailable(Boolean(voiceRecognitionConstructor()));
+    return () => {
+      const recognition = voice.current;
+      voice.current = null;
+      recognition?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
+  }, [activeConversation, sending]);
+
+  function toggleVoice() {
+    if (voice.current) {
+      voice.current.stop();
+      return;
+    }
+    const Recognition = voiceRecognitionConstructor();
+    if (!Recognition) return;
+    const recognition = new Recognition();
+    recognition.lang = navigator.language;
+    recognition.onresult = (event) => {
+      if (voice.current !== recognition) return;
+      const transcript = event.results[0]?.[0]?.transcript.trim();
+      if (transcript) setInput((draft) => [draft.trim(), transcript].filter(Boolean).join(" "));
+    };
+    recognition.onerror = (event) => {
+      if (voice.current === recognition && event.error !== "aborted") {
+        setError("Voice input is unavailable. Check microphone access or type your message.");
+      }
+    };
+    recognition.onend = () => {
+      if (voice.current !== recognition) return;
+      voice.current = null;
+      setListening(false);
+    };
+    try {
+      voice.current = recognition;
+      recognition.start();
+      setListening(true);
+      setError(null);
+    } catch {
+      voice.current = null;
+      setError("Could not start voice input. You can still type your message.");
+    }
+  }
+
   const activeConversationId = activeConversation?.id ?? null;
 
   useEffect(() => {
@@ -283,7 +356,7 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
     }
 
     const trimmed = message.trim();
-    if (!trimmed) {
+    if (!trimmed || sending || listening) {
       return;
     }
 
@@ -383,7 +456,19 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className={lightProductStatusPillClass("violet")}>Dashboard only</span>
+              <button
+                type="button"
+                disabled={loading || sending || escalating || listening}
+                onClick={() => {
+                  setActiveConversation(null);
+                  setInput("");
+                  setError(null);
+                  setSuccess(null);
+                }}
+                className={lightProductCompactGhostButtonClass}
+              >
+                <Plus size={16} aria-hidden="true" /> New chat
+              </button>
               <span className={lightProductStatusPillClass("success")}>Read only</span>
               <button
                 type="button"
@@ -441,6 +526,7 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
                 <button
                   key={conversation.id}
                   type="button"
+                  disabled={loading || sending || escalating || listening}
                   onClick={() => void openConversation(conversation.id)}
                   className={cn(
                     lightProductCompactGhostButtonClass,
@@ -459,7 +545,7 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
           </div>
         </div>
 
-        <div className="space-y-4 px-5 py-5 sm:px-6">
+        <div ref={thread} role="log" aria-label="Support conversation" className="min-h-80 max-h-[56vh] space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
           {activeConversation?.messages?.length ? (
             activeConversation.messages.map((message) => {
               const assistant = message.role === "ASSISTANT";
@@ -469,10 +555,10 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
                   key={message.id}
                   className={cn(
                     lightProductInsetPanelClass,
-                    "p-4",
+                    "w-fit max-w-[90%] p-4 sm:max-w-[78%]",
                     assistant
                       ? "border-white/50 bg-[linear-gradient(180deg,rgba(255,255,255,0.38),rgba(238,246,250,0.22))]"
-                      : "border-[#b8b2ff]/45 bg-[linear-gradient(180deg,rgba(122,115,255,0.12),rgba(160,233,255,0.10))]",
+                      : "ml-auto border-[#b8b2ff]/45 bg-[linear-gradient(180deg,rgba(122,115,255,0.12),rgba(160,233,255,0.10))]",
                   )}
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -506,9 +592,10 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
               );
             })
           ) : (
-            <div className={cn(lightProductInsetPanelClass, "p-6")}>
+            <div className="mx-auto max-w-lg px-6 py-12 text-center">
+              <div className="mx-auto mb-5 grid size-16 place-items-center rounded-full bg-gradient-to-br from-lime-200 to-emerald-400 text-emerald-950"><Sparkles aria-hidden="true" /></div>
               <div className="text-lg font-semibold text-[#0a2540]">
-                Start a support conversation
+                How can I help you today?
               </div>
               <p className={cn(lightProductMutedTextClass, "mt-3")}>
                 Ask about setup, integration, gateway configuration, account status, payment
@@ -519,17 +606,21 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
           )}
         </div>
 
-        <div className="border-t border-white/40 px-5 py-5 sm:px-6">
-          <label className="block text-xs uppercase tracking-[0.22em] text-[#6b7c93]">
+        <form className="border-t border-white/40 px-5 py-5 sm:px-6" onSubmit={(event) => {
+          event.preventDefault();
+          void sendMessage(input);
+        }}>
+          <label htmlFor="support-message" className="block text-xs uppercase tracking-[0.22em] text-[#6b7c93]">
             Message
           </label>
           <textarea
+            id="support-message"
             value={input}
             onChange={(event) => setInput(event.target.value)}
             placeholder={disabled ? "Select a merchant workspace first" : "Ask Stackaura Support AI..."}
             disabled={disabled || sending}
-            rows={4}
-            className={cn(lightProductInputClass, "mt-3 min-h-[132px] resize-y")}
+            rows={2}
+            className={cn(lightProductInputClass, "mt-3 min-h-[72px] resize-y")}
           />
 
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -539,21 +630,21 @@ export default function SupportConsole({ merchant }: { merchant: MerchantSeed })
               <strong>{merchantContext?.supportInboxEmail || "wesupport@stackaura.co.za"}</strong>.
             </div>
 
-            <button
-              type="button"
-              onClick={() => void sendMessage(input)}
-              disabled={disabled || sending || input.trim().length === 0}
-              className={cn(
-                lightProductGhostButtonClass,
-                "min-w-[160px] rounded-2xl",
-                (disabled || sending || input.trim().length === 0) &&
-                  "cursor-not-allowed opacity-60",
+            <div className="flex flex-wrap gap-2">
+              {voiceAvailable && (
+                <button type="button" className={lightProductCompactGhostButtonClass}
+                  disabled={disabled || sending} aria-pressed={listening} onClick={toggleVoice}>
+                  {listening ? <Square size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
+                  {listening ? "Stop listening" : "Dictate"}
+                </button>
               )}
-            >
-              {sending ? "Sending..." : "Send message"}
-            </button>
+              <button type="submit" className={lightProductGhostButtonClass}
+                disabled={disabled || sending || listening || !input.trim()}>
+                {sending ? "Sending…" : "Send message"}
+              </button>
+            </div>
           </div>
-        </div>
+        </form>
       </div>
 
       <aside className="space-y-6">
