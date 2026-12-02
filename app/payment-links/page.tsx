@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import "../dashboard/console.css";
 import { useEffect, useMemo, useState } from "react";
 import { BrandLockup, PublicHeader, PublicFooter } from "../components/stackaura-ui";
 import { usePathname } from "next/navigation";
