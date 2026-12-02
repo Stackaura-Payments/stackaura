@@ -71,7 +71,7 @@ async function proxy(req: NextRequest, ctx: RouteContext, method: string) {
       method,
       headers: forwardHeaders(req),
       body: method === "GET" || method === "HEAD" ? undefined : await req.arrayBuffer(),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(path === "v1/support/chat" ? 30000 : 8000),
     });
   } catch {
     return NextResponse.json(
