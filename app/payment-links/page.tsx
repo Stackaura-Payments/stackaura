@@ -2,24 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import {
-  BrandLockup,
-  PublicBackground,
-  PublicHeader,
-  PublicFooter,
-  cn,
-  siteProductCompactGhostButtonClass,
-  siteProductHeroClass,
-  siteProductInsetPanelClass,
-  siteProductInputClass,
-  siteProductMutedTextClass,
-  siteProductPanelClass,
-  siteProductSectionEyebrowClass,
-  siteProductStatusPillClass,
-  publicPillClass,
-  sitePrimaryButtonClass,
-  siteSecondaryButtonClass,
-} from "../components/stackaura-ui";
+import { BrandLockup, PublicHeader, PublicFooter } from "../components/stackaura-ui";
+import { usePathname } from "next/navigation";
+import { Check, Copy, ExternalLink, Link2, LockKeyhole } from "lucide-react";
 
 type CreatePaymentResponse = {
   id: string;
@@ -127,7 +112,8 @@ function centsToAmountString(amountCents: number) {
 }
 
 export default function PaymentLinksPage() {
-  const [apiKey, setApiKey] = useState("");
+  const pathname = usePathname();
+  const inDashboard = pathname.startsWith("/dashboard");
   const [amount, setAmount] = useState("25.00");
   const [currency, setCurrency] = useState("ZAR");
   const [customerEmail, setCustomerEmail] = useState("");
@@ -144,14 +130,14 @@ export default function PaymentLinksPage() {
 
   const amountCents = useMemo(() => {
     const numeric = Number(amount);
-    if (Number.isNaN(numeric) || numeric <= 0) return 0;
+    if (!Number.isFinite(numeric) || numeric <= 0) return 0;
     return Math.round(numeric * 100);
   }, [amount]);
 
   const shareMessage = useMemo(() => {
     if (!result?.checkoutUrl) return "";
-    return `Pay ${currency} ${centsToAmountString(result.amountCents)} via Stackaura: ${result.checkoutUrl}`;
-  }, [currency, result]);
+    return `Pay ${result.currency} ${centsToAmountString(result.amountCents)} via Stackaura: ${result.checkoutUrl}`;
+  }, [result]);
 
   const whatsappHref = useMemo(() => {
     if (!shareMessage) return "#";
@@ -162,12 +148,11 @@ export default function PaymentLinksPage() {
     if (!result?.checkoutUrl) return "#";
     const subject = encodeURIComponent("Complete your payment");
     const body = encodeURIComponent(
-      `${description || "Please complete your payment"}\n\n${shareMessage}`
+      `${result.description || "Please complete your payment"}\n\n${shareMessage}`
     );
     return `mailto:?subject=${subject}&body=${body}`;
-  }, [description, result, shareMessage]);
+  }, [result, shareMessage]);
 
-  const usingMerchantApiKey = Boolean(apiKey.trim());
   const hasConnectedOzow = connectedGateways.some((option) => option.value === "OZOW");
   const hasConnectedYoco = connectedGateways.some((option) => option.value === "YOCO");
   const hasConnectedPaystack = connectedGateways.some((option) => option.value === "PAYSTACK");
@@ -301,6 +286,7 @@ export default function PaymentLinksPage() {
       window.setTimeout(() => setCopied(null), 1500);
     } catch {
       setCopied(null);
+      setError("Could not copy. Select and copy the link below.");
     }
   }
 
@@ -317,6 +303,8 @@ export default function PaymentLinksPage() {
       return;
     }
 
+    if (!canCreate) return;
+
     setLoading(true);
     setError(null);
     setResult(null);
@@ -325,10 +313,6 @@ export default function PaymentLinksPage() {
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
-
-      if (usingMerchantApiKey) {
-        headers.Authorization = `Bearer ${apiKey.trim()}`;
-      }
 
       const response = await fetch("/api/payments", {
         method: "POST",
@@ -368,410 +352,98 @@ export default function PaymentLinksPage() {
   const noConnectedGateways =
     Boolean(activeMerchantId) && !loadingGateways && connectedGateways.length === 0;
 
-  const resolutionSummary = loadingMerchantContext
-    ? "Checking the merchant workspace selected in your dashboard..."
-    : !activeMerchantId
-      ? "Select a merchant workspace before creating a payment link."
-      : loadingGateways
-        ? "Checking which gateways are actively connected for this merchant workspace..."
-        : noConnectedGateways
-          ? "Connect a gateway first"
-          : "This payment link will use the selected merchant workspace and only its actively connected gateways.";
-
-  const resolutionTone =
-    loadingMerchantContext || loadingGateways
-      ? "muted"
-      : activeMerchantId && connectedGateways.length > 0
-        ? "success"
-        : "warning";
-
-  const resolutionLabel =
-    loadingMerchantContext || loadingGateways
-      ? "Checking workspace"
-      : activeMerchantId && connectedGateways.length > 0
-        ? "Workspace ready"
-        : "Setup needed";
-
-  const resolutionSource = activeMerchantId
-    ? "Selected merchant workspace"
-    : "Unavailable";
+  const setupMessage = loadingMerchantContext || loadingGateways
+    ? "Checking your payment settings…"
+    : !activeMerchantId ? "Select a merchant workspace to create a link."
+    : noConnectedGateways ? "Connect a gateway to start accepting payments."
+    : "Uses your saved payment settings.";
+  const previewAmount = result?.amountCents ?? amountCents;
+  const previewCurrency = result?.currency ?? currency;
+  const previewDescription = result ? result.description : description;
+  const formattedAmount = new Intl.NumberFormat("en-ZA", {
+    style: "currency", currency: previewCurrency,
+  }).format(previewAmount / 100);
 
   return (
-    <PublicBackground className="site-public-light bg-[#f9fbf8] text-[#0d1b20] dark:bg-[#f9fbf8] dark:text-[#0d1b20]">
-      <PublicHeader />
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-6 lg:px-10">
-        <section className={cn(siteProductHeroClass, "relative overflow-hidden p-6 lg:p-8")}>
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[#217a64]" />
-
-          <div className="relative grid gap-6 xl:grid-cols-[1.04fr_0.96fr] xl:items-start">
-            <div className="min-w-0">
-              <div className={siteProductSectionEyebrowClass}>Payment links</div>
-              <div className="mt-4">
-                <BrandLockup />
-              </div>
-
-              <h1 className="mt-8 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-[#0a2540] sm:text-5xl">
-                Create hosted checkout links with the right merchant setup.
-              </h1>
-              <p className="mt-5 max-w-3xl text-base leading-7 text-[#425466] sm:text-lg">
-                Generate a shareable Stackaura checkout link tied to the merchant workspace
-                selected in your dashboard, then send it across the channels where your customers
-                already buy. Stackaura will route automatically across the merchant&apos;s connected
-                payment rails.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link href="/dashboard" className={sitePrimaryButtonClass}>
-                  Back to dashboard
-                </Link>
-                <Link href="/docs" className={siteSecondaryButtonClass}>
-                  View docs
-                </Link>
-              </div>
-
-              <div className="mt-8 flex flex-wrap gap-3">
-                {[
-                  "Hosted checkout",
-                  "Merchant-aware routing",
-                  "Shareable links",
-                  "One integration, multiple gateways",
-                ].map((item) => (
-                  <span key={item} className={publicPillClass}>
-                    {item}
-                  </span>
-                ))}
-              </div>
+    <div className="merchant-console min-h-screen">
+      {!inDashboard && <PublicHeader />}
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <header className="mb-7">
+          <h1 className="text-3xl font-semibold tracking-tight">Payment Links</h1>
+          <p className="console-muted mt-2">Create a link, preview it, and share it with your customer.</p>
+        </header>
+        <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <section className="console-panel min-w-0 p-5 sm:p-8" aria-labelledby="create-heading">
+            <div className="mb-7 flex items-center gap-3">
+              <Link2 aria-hidden="true" className="h-5 w-5" />
+              <h2 id="create-heading" className="text-xl font-semibold">{result ? "Your link is ready" : "Create a payment link"}</h2>
             </div>
-
-            <div className={cn(siteProductInsetPanelClass, "p-5 sm:p-6")}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="text-sm font-semibold tracking-tight text-[#0a2540]">
-                    Payment setup
-                  </div>
-                  <p className={cn(siteProductMutedTextClass, "mt-2 max-w-xl")}>
-                    Payment links inherit the merchant setup used to create the payment, so routing
-                    and saved gateway configuration stay consistent.
-                  </p>
-                </div>
-
-                <span className={siteProductStatusPillClass(resolutionTone)}>
-                  {resolutionLabel}
-                </span>
-              </div>
-
-              <div className={cn("mt-5 p-4", siteProductPanelClass)}>
-                <p className={siteProductMutedTextClass}>{resolutionSummary}</p>
-
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <div className={cn("p-4", siteProductInsetPanelClass)}>
-                    <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">
-                      Resolution source
-                    </div>
-                    <div className="mt-2 text-sm font-semibold text-[#0a2540]">
-                      {resolutionSource}
-                    </div>
-                  </div>
-
-                  <div className={cn("p-4", siteProductInsetPanelClass)}>
-                    <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">
-                      Workspace status
-                    </div>
-                    <div className="mt-2 text-sm font-semibold text-[#0a2540]">
-                      {loadingMerchantContext
-                        ? "Checking workspace..."
-                        : activeMerchantId
-                          ? "Workspace selected"
-                          : "No workspace selected"}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className={cn("mt-4 p-4", siteProductPanelClass)}>
-                <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">
-                  Compliance clarity
-                </div>
-                <p className={cn(siteProductMutedTextClass, "mt-3")}>
-                  Stackaura provides payment orchestration and infrastructure software. Licensed
-                  payment providers process and settle payments after checkout.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div className="mt-6 grid gap-6 xl:grid-cols-[1.02fr_0.98fr]">
-          <section className={cn(siteProductPanelClass, "overflow-hidden p-6 lg:p-7")}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <div className={siteProductSectionEyebrowClass}>Create payment link</div>
-                <h2 className="mt-3 text-2xl font-semibold tracking-tight text-[#0a2540]">
-                  Build a hosted payment link
-                </h2>
-                <p className={cn(siteProductMutedTextClass, "mt-3 max-w-2xl")}>
-                  Create a shareable checkout experience tied to the right merchant setup.
-                </p>
-              </div>
-
-              <span className={siteProductStatusPillClass(canCreate ? "success" : "muted")}>
-                {canCreate ? "Ready to create" : "Setup needed"}
-              </span>
-            </div>
-
-            <form onSubmit={createLink} className="mt-8 grid gap-4">
-              <label className="grid gap-1.5">
-                <span className="text-xs font-medium uppercase tracking-[0.18em] text-[#6b7c93]">
-                  API key
-                </span>
-                <input
-                  className={cn(siteProductInputClass, "font-mono text-xs")}
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                  placeholder="Ignored when a merchant workspace is selected"
-                />
-              </label>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <label className="grid gap-1.5">
-                  <span className="text-xs font-medium uppercase tracking-[0.18em] text-[#6b7c93]">
-                    Amount
-                  </span>
-                  <input
-                    className={siteProductInputClass}
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    placeholder="25.00"
-                    required
-                  />
+            {result ? (
+              <div className="space-y-5">
+                <p role="status" className="flex items-center gap-2 text-sm"><Check className="h-4 w-4" aria-hidden="true" /> Link created. Share it to collect payment.</p>
+                <label className="grid gap-2 text-sm font-medium">Payment link
+                  <input className="console-input w-full min-w-0" readOnly value={result.checkoutUrl} onFocus={(e) => e.target.select()} />
                 </label>
-
-                <label className="grid gap-1.5">
-                  <span className="text-xs font-medium uppercase tracking-[0.18em] text-[#6b7c93]">
-                    Currency
-                  </span>
-                  <select
-                    className={siteProductInputClass}
-                    value={currency}
-                    onChange={(e) => setCurrency(e.target.value)}
-                  >
-                    <option value="ZAR">ZAR</option>
-                    <option value="USD">USD</option>
-                    <option value="EUR">EUR</option>
-                  </select>
-                </label>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <label className="grid gap-1.5">
-                  <span className="text-xs font-medium uppercase tracking-[0.18em] text-[#6b7c93]">
-                    Customer email
-                  </span>
-                  <input
-                    className={siteProductInputClass}
-                    value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                    placeholder="customer@example.com"
-                  />
-                </label>
-
-                <div className="grid gap-1.5">
-                  <span className="text-xs font-medium uppercase tracking-[0.18em] text-[#6b7c93]">
-                    Routing strategy
-                  </span>
-                  <div className={cn(siteProductInputClass, "flex min-h-[64px] items-center")}>
-                    {loadingGateways
-                      ? "Checking connected gateways..."
-                      : connectedGateways.length > 0
-                        ? `Auto routing: ${autoRoutingOrder.join(" -> ")}`
-                        : "Connect a gateway first"}
-                  </div>
-                  <span className="text-xs text-[#6b7c93]">
-                    {loadingGateways
-                      ? "Checking connected gateways for the selected merchant..."
-                      : connectedGateways.length > 0
-                        ? hasConnectedOzow
-                          ? "Automatic routing will start with Ozow and fall back to Yoco before Paystack when available."
-                          : "Automatic routing will use the connected rails in Stackaura priority order."
-                        : "Connect a gateway first"}
-                  </span>
+                <div className="flex flex-wrap gap-3">
+                  <button type="button" className="console-button console-button-primary" onClick={() => copyValue(result.checkoutUrl, "checkout")}><Copy className="h-4 w-4" aria-hidden="true" />{copied === "checkout" ? "Copied" : "Copy link"}</button>
+                  <a className="console-button console-button-secondary" href={result.checkoutUrl} target="_blank" rel="noreferrer">Open checkout <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
                 </div>
+                <div className="border-t border-current/15 pt-5">
+                  <p className="console-muted mb-3 text-sm">Share with your customer</p>
+                  <div className="flex flex-wrap gap-2">
+                    <a className="console-button console-button-secondary" href={whatsappHref} target="_blank" rel="noreferrer">WhatsApp</a>
+                    <a className="console-button console-button-secondary" href={emailHref}>Email</a>
+                    <button className="console-button console-button-secondary" type="button" onClick={() => copyValue(shareMessage, "instagram")}>{copied === "instagram" ? "Message copied" : "Copy for Instagram"}</button>
+                  </div>
+                </div>
+                <button type="button" className="console-button console-button-secondary w-full" onClick={() => { setResult(null); setCopied(null); setError(null); }}>Create another link</button>
               </div>
-
-              <label className="grid gap-1.5">
-                <span className="text-xs font-medium uppercase tracking-[0.18em] text-[#6b7c93]">
-                  Description
-                </span>
-                <input
-                  className={siteProductInputClass}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Product / invoice description"
-                />
-              </label>
-
-              <button
-                type="submit"
-                disabled={!canCreate}
-                className={cn(
-                  sitePrimaryButtonClass,
-                  "w-full disabled:cursor-not-allowed disabled:opacity-70"
-                )}
-              >
-                {loading ? "Creating link..." : "Create payment link"}
-              </button>
-            </form>
-
-            {noConnectedGateways ? (
-              <div className="mt-4 rounded-[22px] border border-amber-300/70 bg-amber-50/84 p-4 text-sm text-amber-700">
-                Connect a gateway first
-              </div>
-            ) : null}
-
-            {error ? (
-              <div className="mt-4 rounded-[22px] border border-rose-300/70 bg-rose-50/84 p-4 text-sm text-rose-700">
-                {error}
-              </div>
-            ) : null}
+            ) : (
+              <form onSubmit={createLink}>
+                <fieldset disabled={loading} className="grid min-w-0 gap-5 disabled:opacity-70">
+                  <div className="grid grid-cols-[minmax(0,1fr)_100px] gap-3 sm:grid-cols-[minmax(0,1fr)_120px]">
+                    <label className="grid min-w-0 gap-2 text-sm font-medium">Amount
+                      <input className="console-input w-full min-w-0" type="number" inputMode="decimal" min="0.01" step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" />
+                    </label>
+                    <label className="grid min-w-0 gap-2 text-sm font-medium">Currency
+                      <select className="console-input w-full min-w-0" value={currency} onChange={(e) => setCurrency(e.target.value)}><option value="ZAR">ZAR</option><option value="USD">USD</option><option value="EUR">EUR</option></select>
+                    </label>
+                  </div>
+                  <label className="grid gap-2 text-sm font-medium">Description
+                    <input className="console-input w-full" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. Order payment" maxLength={500} />
+                  </label>
+                  <label className="grid gap-2 text-sm font-medium">Customer email (optional)
+                    <input className="console-input w-full" type="email" autoComplete="email" value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} placeholder="customer@example.com" />
+                  </label>
+                  <details className="border-y border-current/15 py-4">
+                    <summary className="cursor-pointer text-sm font-medium">Payment settings</summary>
+                    <p className="console-muted mt-3 text-sm">{connectedGateways.length ? `Automatic routing: ${autoRoutingOrder.join(" → ")}.` : setupMessage}</p>
+                    <Link href="/dashboard/gateways" className="mt-3 inline-block text-sm underline underline-offset-4">Manage gateways</Link>
+                  </details>
+                  <button type="submit" disabled={!canCreate} className="console-button console-button-primary w-full disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Creating link…" : "Create link"}</button>
+                </fieldset>
+                <p className="console-muted mt-3 text-center text-sm" role="status">{setupMessage}</p>
+                {noConnectedGateways && <Link href="/dashboard/gateways" className="mt-3 block text-center text-sm underline">Connect a gateway</Link>}
+              </form>
+            )}
+            {error && <p role="alert" className="mt-4 rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm">{error}</p>}
+            <span className="sr-only" role="status">{copied ? "Copied to clipboard" : ""}</span>
           </section>
-
-          <div className="space-y-6">
-            <section className={cn(siteProductPanelClass, "overflow-hidden p-6 lg:p-7")}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className={siteProductSectionEyebrowClass}>Sharing panel</div>
-                  <h2 className="mt-3 text-2xl font-semibold tracking-tight text-[#0a2540]">
-                    Share one link everywhere
-                  </h2>
-                  <p className={cn(siteProductMutedTextClass, "mt-3")}>
-                    Create one checkout link, then distribute it across the channels where the
-                    merchant sells.
-                  </p>
-                </div>
-
-                <span className={siteProductStatusPillClass(result ? "success" : "muted")}>
-                  {result ? "Link ready" : "Awaiting payment link"}
-                </span>
-              </div>
-
-              {!result ? (
-                <div className={cn("mt-6 p-5", siteProductInsetPanelClass)}>
-                  <p className={siteProductMutedTextClass}>
-                    Create a payment link to unlock sharing across WhatsApp, Instagram, and email
-                    without leaving Stackaura.
-                  </p>
-                </div>
-              ) : (
-                <div className="mt-6 space-y-4">
-                  <div className={cn("p-5", siteProductInsetPanelClass)}>
-                    <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">
-                      Checkout URL
-                    </div>
-                    <div className="mt-3 break-all rounded-[20px] border border-white/42 bg-white/34 px-4 py-3 font-mono text-sm text-[#0a2540]">
-                      {result.checkoutUrl}
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap gap-3">
-                      <button
-                        type="button"
-                        onClick={() => copyValue(result.checkoutUrl, "checkout")}
-                        className={siteProductCompactGhostButtonClass}
-                      >
-                        {copied === "checkout" ? "Copied" : "Copy link"}
-                      </button>
-
-                      <a
-                        href={result.checkoutUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={cn(sitePrimaryButtonClass, "px-5 py-3")}
-                      >
-                        Open checkout
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 md:grid-cols-3">
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={cn(siteProductInsetPanelClass, "p-4 transition hover:border-white/55")}
-                    >
-                      <div className="font-semibold text-[#0a2540]">WhatsApp</div>
-                      <div className="mt-2 text-sm leading-6 text-[#425466]">
-                        Open WhatsApp with a ready-to-send payment message.
-                      </div>
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() => copyValue(shareMessage, "instagram")}
-                      className={cn(
-                        siteProductInsetPanelClass,
-                        "p-4 text-left transition hover:border-white/55"
-                      )}
-                    >
-                      <div className="font-semibold text-[#0a2540]">Instagram DM</div>
-                      <div className="mt-2 text-sm leading-6 text-[#425466]">
-                        Copy the share message, then paste it into Instagram DM.
-                      </div>
-                      <div className="mt-3 text-xs uppercase tracking-[0.16em] text-[#5146df]">
-                        {copied === "instagram" ? "Copied message" : "Copy message"}
-                      </div>
-                    </button>
-
-                    <a
-                      href={emailHref}
-                      className={cn(siteProductInsetPanelClass, "p-4 transition hover:border-white/55")}
-                    >
-                      <div className="font-semibold text-[#0a2540]">Email</div>
-                      <div className="mt-2 text-sm leading-6 text-[#425466]">
-                        Open your email client with a ready-to-send checkout message.
-                      </div>
-                    </a>
-                  </div>
-
-                  <div className={cn("p-5", siteProductInsetPanelClass)}>
-                    <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">
-                      Payment details
-                    </div>
-
-                    <div className="mt-4 grid gap-3 text-sm md:grid-cols-2">
-                      <div>
-                        <div className="text-[#6b7c93]">Status</div>
-                        <div className="mt-1 text-[#0a2540]">{result.status}</div>
-                      </div>
-
-                      <div>
-                        <div className="text-[#6b7c93]">Amount</div>
-                        <div className="mt-1 text-[#0a2540]">
-                          {result.currency} {centsToAmountString(result.amountCents)}
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="text-[#6b7c93]">Customer</div>
-                        <div className="mt-1 text-[#0a2540]">
-                          {result.customerEmail || "Not provided"}
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="text-[#6b7c93]">Description</div>
-                        <div className="mt-1 text-[#0a2540]">
-                          {result.description || "Stackaura payment link"}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </section>
-          </div>
+          <aside className="console-panel min-w-0 p-5 sm:p-8 lg:sticky lg:top-6" aria-labelledby="preview-heading">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-2"><h2 id="preview-heading" className="text-lg font-semibold">Customer preview</h2><span className="console-status console-status-muted">{result ? "Created link" : "Preview"}</span></div>
+            <div className="mx-auto max-w-sm overflow-hidden rounded-2xl border border-[#dae4df] bg-[#fafcf9] p-6 text-[#102d2c] shadow-sm sm:p-8">
+              <BrandLockup compact showTagline={false} />
+              <div className="my-7 border-t border-[#dce6df]" />
+              <p className="break-words text-sm text-[#526961]">{previewDescription || "Payment description"}</p>
+              <p className="mt-3 break-words text-3xl font-semibold tracking-tight sm:text-4xl">{formattedAmount}</p>
+              <div className="mt-8 rounded-xl bg-[#c7f575] px-4 py-3 text-center font-semibold text-[#102d2c]" aria-label="Example pay button, preview only">Pay {formattedAmount}</div>
+              <p className="mt-4 flex items-center justify-center gap-2 text-xs text-[#526961]"><LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />Hosted checkout by StackAura</p>
+            </div>
+            <p className="console-muted mx-auto mt-4 max-w-sm text-center text-xs leading-5">Illustrative preview. Payment options appear at checkout.</p>
+          </aside>
         </div>
-      </div>
-      <PublicFooter />
-    </PublicBackground>
+      </main>
+      {!inDashboard && <PublicFooter />}
+    </div>
   );
 }
