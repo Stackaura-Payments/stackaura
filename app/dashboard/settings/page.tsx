@@ -1,170 +1,71 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  cn,
-  lightProductHeroClass,
-  lightProductInsetPanelClass,
-  lightProductMutedTextClass,
-  lightProductPanelClass,
-  lightProductSectionEyebrowClass,
-  publicSecondaryButtonClass,
-} from "../console-ui";
-import {
-  getMerchantApiKeys,
-  getMerchantGatewayConnections,
-  getMerchantSupportOverview,
-  getSelectedMerchantWorkspace,
-} from "../console-data";
+import { ArrowRight, Bell, KeyRound, ShieldCheck } from "lucide-react";
+import { cn, lightProductHeroClass, lightProductPanelClass, lightProductSectionEyebrowClass, lightProductStatusPillClass } from "../console-ui";
+import { getMerchantApiKeys, getMerchantGatewayConnections, getMerchantSupportOverview, getSelectedMerchantWorkspace } from "../console-data";
 import { formatNumber, formatPlanLabel } from "../console-utils";
 import ProfileSettingsCard from "../profile-settings-card";
 
 export default async function DashboardSettingsPage() {
   const workspace = await getSelectedMerchantWorkspace();
-  if (!workspace) {
-    redirect("/login");
-  }
+  if (!workspace) redirect("/login");
 
   const [apiKeys, gateways, supportOverview] = await Promise.all([
-    getMerchantApiKeys(workspace.selectedMerchantId),
-    getMerchantGatewayConnections(workspace.selectedMerchantId),
-    getMerchantSupportOverview(workspace.selectedMerchantId),
+    getMerchantApiKeys(workspace.selectedMerchantId).catch(() => null),
+    getMerchantGatewayConnections(workspace.selectedMerchantId).catch(() => null),
+    getMerchantSupportOverview(workspace.selectedMerchantId).catch(() => null),
   ]);
-
-  const connectedGateways = gateways.filter((gateway) => gateway.connected).length;
+  const connectedGateways = gateways?.filter((gateway) => gateway.connected).length;
+  const activeKeys = apiKeys?.filter((key) => !key.revokedAt).length;
+  const settingsLinks = [
+    { href: "/dashboard/api-keys", icon: KeyRound, label: "Security", detail: activeKeys === undefined ? "Manage developer keys" : `${formatNumber(activeKeys)} active API ${activeKeys === 1 ? "key" : "keys"}` },
+    { href: "/dashboard/verification/individual", icon: ShieldCheck, label: "Verification", detail: supportOverview?.merchantContext.onboarding.status || "Review your progress" },
+    { href: "/dashboard/gateways", icon: ArrowRight, label: "Gateway connections", detail: connectedGateways === undefined ? "Manage payment providers" : `${formatNumber(connectedGateways)} connected` },
+    { href: "/dashboard/support", icon: Bell, label: "Notifications and support", detail: "View alerts and conversations" },
+  ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      <section className={cn(lightProductHeroClass, "overflow-hidden p-6 lg:p-8")}>
-        <div className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr] xl:items-end">
-          <div className="max-w-3xl">
-            <div className={lightProductSectionEyebrowClass}>Settings</div>
-            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-[#0a2540] sm:text-5xl">
-              Workspace settings
-            </h1>
-            <p className={cn(lightProductMutedTextClass, "mt-5 max-w-2xl")}>
-              This page surfaces the real operational settings state for the selected merchant workspace.
-            </p>
-          </div>
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <section className={cn(lightProductHeroClass, "p-5 sm:p-7")}>
+        <div className={lightProductSectionEyebrowClass}>Settings</div>
+        <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Workspace and operator</h1>
+        <p className="console-muted mt-2 text-sm">Your merchant workspace and your personal profile in one place.</p>
+      </section>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className={cn(lightProductInsetPanelClass, "p-4")}>
-              <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">Workspace</div>
-              <div className="mt-2 text-sm font-semibold text-[#0a2540]">
-                {workspace.selectedMerchantName}
-              </div>
-            </div>
-            <div className={cn(lightProductInsetPanelClass, "p-4")}>
-              <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">Plan</div>
-              <div className="mt-2 text-sm font-semibold text-[#0a2540]">
-                {formatPlanLabel(workspace.selectedPlan.code)}
-              </div>
-            </div>
+      <section aria-label="Workspace and operator" className="grid gap-4 lg:grid-cols-2">
+        <div id="workspace" className={cn(lightProductPanelClass, "scroll-mt-28 p-5 sm:p-6")}>
+          <div className={lightProductSectionEyebrowClass}>Workspace</div>
+          <h2 className="mt-3 break-words text-2xl font-semibold">{workspace.selectedMerchantName}</h2>
+          <p className="console-muted mt-1 break-all text-sm">{workspace.selectedMerchantEmail}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <span className={lightProductStatusPillClass(workspace.isMerchantActive ? "success" : "muted")}>{workspace.isMerchantActive ? "Active" : "Inactive"}</span>
+            <span className={lightProductStatusPillClass("muted")}>{formatPlanLabel(workspace.selectedPlan.code)} plan</span>
           </div>
+          <div className="console-muted mt-6 border-t border-[var(--console-border)] pt-4 text-sm">
+            Merchant account · Your role: {workspace.selectedMembership?.role || "Member"}
+          </div>
+        </div>
+
+        <div id="profile" className={cn(lightProductPanelClass, "scroll-mt-28 p-5 sm:p-6")}>
+          <div className={lightProductSectionEyebrowClass}>Signed-in operator</div>
+          <h2 className="mt-3 text-2xl font-semibold">Your profile</h2>
+          <ProfileSettingsCard userId={workspace.me.user.id} userEmail={workspace.me.user.email} role={workspace.selectedMembership?.role || "Workspace operator"} isMerchantActive={workspace.isMerchantActive} />
         </div>
       </section>
 
-      <section className="mt-8 grid gap-6 lg:grid-cols-2">
-        <div id="workspace" className={cn(lightProductPanelClass, "scroll-mt-28 p-6 lg:p-7")}>
-          <div className={lightProductSectionEyebrowClass}>Workspace</div>
-          <div className="mt-2 text-2xl font-semibold tracking-tight text-[#0a2540]">
-            Merchant profile
-          </div>
-
-          <div className="mt-5 grid gap-3">
-            <div className={cn(lightProductInsetPanelClass, "p-4")}>
-              <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">Name</div>
-              <div className="mt-2 text-sm text-[#0a2540]">{workspace.selectedMerchantName}</div>
-            </div>
-            <div className={cn(lightProductInsetPanelClass, "p-4")}>
-              <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">Email</div>
-              <div className="mt-2 text-sm text-[#0a2540]">{workspace.selectedMerchantEmail}</div>
-            </div>
-            <div className={cn(lightProductInsetPanelClass, "p-4")}>
-              <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">Membership role</div>
-              <div className="mt-2 text-sm text-[#0a2540]">
-                {workspace.selectedMembership?.role || "Member"}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div id="profile" className={cn(lightProductPanelClass, "scroll-mt-28 p-6 lg:p-7")}>
-          <div className={lightProductSectionEyebrowClass}>Profile</div>
-          <div className="mt-2 text-2xl font-semibold tracking-tight text-[#0a2540]">
-            Signed-in operator
-          </div>
-
-          <ProfileSettingsCard
-            userId={workspace.me.user.id}
-            userEmail={workspace.me.user.email}
-            role={workspace.selectedMembership?.role || "Workspace operator"}
-            isMerchantActive={workspace.isMerchantActive}
-          />
-        </div>
-
-        <div id="security" className={cn(lightProductPanelClass, "scroll-mt-28 p-6 lg:p-7")}>
-          <div className={lightProductSectionEyebrowClass}>Security</div>
-          <div className="mt-2 text-2xl font-semibold tracking-tight text-[#0a2540]">
-            Access and credential posture
-          </div>
-
-          <div className="mt-5 grid gap-3">
-            <div className={cn(lightProductInsetPanelClass, "p-4")}>
-              <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">Active API keys</div>
-              <div className="mt-2 text-sm text-[#0a2540]">{formatNumber(apiKeys.filter((item) => !item.revokedAt).length)}</div>
-            </div>
-            <div className={cn(lightProductInsetPanelClass, "p-4")}>
-              <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">Connected gateways</div>
-              <div className="mt-2 text-sm text-[#0a2540]">{formatNumber(connectedGateways)}</div>
-            </div>
-            <div className={cn(lightProductInsetPanelClass, "p-4")}>
-              <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">Onboarding status</div>
-              <div className="mt-2 text-sm text-[#0a2540]">
-                {supportOverview?.merchantContext.onboarding.status || "Unknown"}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div id="notifications" className={cn(lightProductPanelClass, "scroll-mt-28 p-6 lg:p-7")}>
-          <div className={lightProductSectionEyebrowClass}>Notifications</div>
-          <div className="mt-2 text-2xl font-semibold tracking-tight text-[#0a2540]">
-            Operational communication channels
-          </div>
-          <p className={cn(lightProductMutedTextClass, "mt-4")}>
-            The dashboard header surfaces failed payments, recovered payments, support escalations,
-            and gateway issues from real app events. Human escalation routes through the support inbox below.
-          </p>
-
-          <div className="mt-5 grid gap-3">
-            <div className={cn(lightProductInsetPanelClass, "p-4")}>
-              <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">Support inbox</div>
-              <div className="mt-2 text-sm text-[#0a2540]">
-                {supportOverview?.merchantContext.supportInboxEmail || "wesupport@stackaura.co.za"}
-              </div>
-            </div>
-            <div className={cn(lightProductInsetPanelClass, "p-4")}>
-              <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93]">Conversation count</div>
-              <div className="mt-2 text-sm text-[#0a2540]">
-                {formatNumber(supportOverview?.conversations.length ?? 0)}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-col gap-3">
-            <Link href="/dashboard/verification/individual" className={publicSecondaryButtonClass}>
-              Verification
-            </Link>
-            <Link href="/dashboard/api-keys" className={publicSecondaryButtonClass}>
-              Review developer keys
-            </Link>
-            <Link href="/dashboard/gateways" className={publicSecondaryButtonClass}>
-              Review gateway connections
-            </Link>
-            <Link href="/dashboard/support" className={publicSecondaryButtonClass}>
-              Open support AI
-            </Link>
-          </div>
+      <section aria-label="More settings" className={cn(lightProductPanelClass, "p-5 sm:p-6")}>
+        <h2 className="text-xl font-semibold">More settings</h2>
+        <div className="mt-4 divide-y divide-[var(--console-border)]">
+          {settingsLinks.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link key={item.href} href={item.href} className="group flex min-h-16 items-center gap-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c5f36b]">
+                <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[#c5f36b]" />
+                <span className="min-w-0 flex-1"><span className="block font-semibold">{item.label}</span><span className="console-muted mt-1 block text-xs">{item.detail}</span></span>
+                <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+              </Link>
+            );
+          })}
         </div>
       </section>
     </div>

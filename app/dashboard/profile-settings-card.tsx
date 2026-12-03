@@ -7,7 +7,6 @@ import {
   cn,
   lightProductCompactGhostButtonClass,
   lightProductInsetPanelClass,
-  lightProductStatusPillClass,
   publicSecondaryButtonClass,
 } from "./console-ui";
 import { useProfileAvatar } from "./use-profile-avatar";
@@ -86,7 +85,6 @@ export default function ProfileSettingsCard({
   userId,
   userEmail,
   role,
-  isMerchantActive,
 }: {
   userId: string;
   userEmail: string;
@@ -129,33 +127,28 @@ export default function ProfileSettingsCard({
   }
 
   return (
-    <div className="mt-5 grid gap-3">
-      <div className={cn(lightProductInsetPanelClass, "p-5")}>
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_220px] xl:items-start">
+    <div className="mt-5">
+      <div className={cn(lightProductInsetPanelClass, "p-4 sm:p-5")}>
+        <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_160px] sm:items-start">
           <div className="flex min-w-0 items-center gap-4">
-            <Avatar className="h-20 w-20 rounded-[28px]">
+            <Avatar className="h-14 w-14 rounded-2xl">
               <AvatarImage src={avatarSrc ?? undefined} alt={`${userEmail} profile photo`} />
-              <AvatarFallback className="rounded-[28px] text-2xl font-semibold">
+              <AvatarFallback className="rounded-2xl text-xl font-semibold">
                 {initials}
               </AvatarFallback>
             </Avatar>
 
             <div className="min-w-0">
-              <div className="break-words text-lg font-semibold text-[#0a2540] dark:text-white">
+              <div className="break-all text-base font-semibold text-[#0a2540] dark:text-white">
                 {userEmail}
               </div>
               <div className="mt-1 text-xs uppercase tracking-[0.18em] text-[#6b7c93] dark:text-[#8dd8ff]">
                 {role}
               </div>
-              <div className="mt-3">
-                <span className={lightProductStatusPillClass(isMerchantActive ? "success" : "warning")}>
-                  {isMerchantActive ? "Active merchant access" : "Pending merchant access"}
-                </span>
-              </div>
             </div>
           </div>
 
-          <div className="flex w-full flex-col gap-2 xl:justify-self-end">
+          <div className="flex w-full flex-col gap-2 sm:justify-self-end">
             <input
               ref={inputRef}
               type="file"
@@ -187,9 +180,8 @@ export default function ProfileSettingsCard({
           </div>
         </div>
 
-        <div className="mt-4 text-xs leading-6 text-[#6b7c93] dark:text-[#89a4bf]">
-          Use a square JPG, PNG, or WebP image up to 2MB. The profile photo is stored for this
-          signed-in operator in this browser.
+        <div className="mt-4 text-xs leading-5 text-[#6b7c93] dark:text-[#89a4bf]">
+          Profile photo stays in this browser. JPG, PNG, or WebP up to 2MB.
         </div>
 
         {message ? (
@@ -205,12 +197,6 @@ export default function ProfileSettingsCard({
         ) : null}
       </div>
 
-      <div className={cn(lightProductInsetPanelClass, "p-4")}>
-        <div className="text-xs uppercase tracking-[0.18em] text-[#6b7c93] dark:text-[#8dd8ff]">
-          User email
-        </div>
-        <div className="mt-2 text-sm text-[#0a2540] dark:text-white">{userEmail}</div>
-      </div>
     </div>
   );
 }
