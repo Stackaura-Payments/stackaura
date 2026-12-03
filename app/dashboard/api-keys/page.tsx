@@ -1,503 +1,128 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import {
-  cn,
-  lightProductCompactGhostButtonClass,
-  lightProductCompactPrimaryButtonClass,
-  lightProductHeroClass,
-  lightProductInsetPanelClass,
-  lightProductInputClass,
-  lightProductMutedTextClass,
-  lightProductPanelClass,
-  lightProductSectionEyebrowClass,
-  lightProductStatusPillClass,
-  publicPrimaryButtonClass,
-  publicSecondaryButtonClass,
-} from "../console-ui";
-import {
-  type ApiEnv,
-  type ApiKeyRow,
-  extractApiKeySecret,
-  getErrorMessage,
-  isRecord,
-  parseApiKeys,
-  resolveEnv,
-} from "../../lib/api-keys";
-
-function formatDate(iso: string) {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleString();
-  } catch {
-    return iso;
-  }
-}
-
-function MaskedKey({ prefix, last4 }: { prefix?: string | null; last4?: string | null }) {
-  const p = prefix ?? "ck_";
-  const l4 = last4 ?? "????";
-  return (
-    <code style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
-      {p}
-      {"_"}
-      {"•".repeat(20)}_{l4}
-    </code>
-  );
-}
-
-function Badge({
-  children,
-  tone,
-}: {
-  children: ReactNode;
-  tone: "green" | "blue" | "gray" | "red";
-}) {
-  const styles: Record<typeof tone, string> = {
-    green: "border-emerald-300/70 bg-emerald-50/82 text-emerald-700",
-    blue: "border-sky-300/70 bg-sky-50/82 text-sky-700",
-    gray: "border-white/45 bg-white/22 text-[#425466]",
-    red: "border-rose-300/70 bg-rose-50/82 text-rose-700",
-  };
-
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.16em]",
-        styles[tone]
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-function Modal({
-  open,
-  title,
-  children,
-  onClose,
-  footer,
-}: {
-  open: boolean;
-  title: string;
-  children: ReactNode;
-  onClose: () => void;
-  footer?: ReactNode;
-}) {
-  if (!open) return null;
-
-  return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-[#dbe8ee]/70 p-4 backdrop-blur-md" onMouseDown={onClose}>
-      <div className={cn(lightProductHeroClass, "w-full max-w-xl")} onMouseDown={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-white/42 px-5 py-4">
-          <h2 className="text-lg font-semibold text-[#0a2540]">{title}</h2>
-          <button className={lightProductCompactGhostButtonClass} onClick={onClose}>
-            Close
-          </button>
-        </div>
-        <div className="px-5 py-4">{children}</div>
-        {footer ? <div className="border-t border-white/42 px-5 py-4">{footer}</div> : null}
-      </div>
-    </div>
-  );
-}
+import { useEffect, useState } from "react";
+import { cn, lightProductInputClass, lightProductPanelClass, lightProductStatusPillClass, publicPrimaryButtonClass, publicSecondaryButtonClass } from "../console-ui";
+import { type ApiEnv, type ApiKeyRow, extractApiKeySecret, getErrorMessage, isRecord, parseApiKeys, resolveEnv } from "../../lib/api-keys";
 
 export default function ApiKeysPage() {
   const searchParams = useSearchParams();
   const [merchantId, setMerchantId] = useState<string | null>(null);
   const [env, setEnv] = useState<ApiEnv>("test");
   const [rows, setRows] = useState<ApiKeyRow[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-
-  const [createOpen, setCreateOpen] = useState(false);
-  const [newLabel, setNewLabel] = useState("primary-backend");
+  const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [label, setLabel] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [secret, setSecret] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [createdEnv, setCreatedEnv] = useState<ApiEnv>("test");
+  const query = searchParams.get("q")?.trim().toLowerCase() || "";
+  const visibleRows = rows.filter((key) => resolveEnv(key) === env && [key.label, key.prefix, key.last4].join(" ").toLowerCase().includes(query));
 
-  const [revealOpen, setRevealOpen] = useState(false);
-  const [createdSecret, setCreatedSecret] = useState<string | null>(null);
-  const [copiedSecret, setCopiedSecret] = useState(false);
-
-  const searchQuery = searchParams.get("q")?.trim().toLowerCase() ?? "";
-
-  const filteredRows = useMemo(
-    () =>
-      rows.filter((row) => {
-        if (resolveEnv(row) !== env) {
-          return false;
-        }
-
-        if (!searchQuery) {
-          return true;
-        }
-
-        const searchableText = [
-          row.label,
-          row.prefix ?? "",
-          row.last4 ?? "",
-          `${row.prefix ?? ""}_${row.last4 ?? ""}`,
-        ]
-          .join(" ")
-          .toLowerCase();
-
-        return searchableText.includes(searchQuery);
-      }),
-    [env, rows, searchQuery],
-  );
-
-  async function loadActiveMerchant() {
-    const res = await fetch("/api/active-merchant", { credentials: "include" });
-    if (!res.ok) throw new Error("We couldn't load your selected merchant workspace.");
-    const data: unknown = await res.json();
-
-    if (!isRecord(data) || typeof data.merchantId !== "string" || !data.merchantId) {
-      throw new Error("Select a merchant workspace to manage developer keys.");
-    }
-
-    setMerchantId(data.merchantId);
-    return data.merchantId;
-  }
-
-  async function loadKeys(mid?: string) {
-    setErr(null);
-    setLoading(true);
-
-    try {
-      const m = mid ?? merchantId ?? (await loadActiveMerchant());
-      const res = await fetch(`/api/proxy/v1/merchants/${m}/api-keys`, {
-        credentials: "include",
-      });
-      if (!res.ok) {
-        const t = await res.text();
-        throw new Error(t || "We couldn't load your developer keys.");
-      }
-
-      const data: unknown = await res.json();
-      setRows(parseApiKeys(data).items);
-    } catch (e: unknown) {
-      setErr(getErrorMessage(e, "We couldn't load your developer keys."));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function createKey() {
-    if (!merchantId) return;
-    setCreating(true);
-    setErr(null);
-
-    try {
-      const res = await fetch(`/api/proxy/v1/merchants/${merchantId}/api-keys`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ label: newLabel.trim(), environment: env }),
-      });
-      if (!res.ok) {
-        const t = await res.text();
-        throw new Error(t || "We couldn't create the developer key.");
-      }
-
-      const created: unknown = await res.json();
-      const keyPlain = extractApiKeySecret(created);
-      const createdEnv: ApiEnv = env;
-
-      if (keyPlain) {
-        setCreatedSecret(keyPlain);
-        setCopiedSecret(false);
-        setRevealOpen(true);
-      } else {
-        setCreatedSecret(null);
-      }
-
-      setCreateOpen(false);
-      await loadKeys(merchantId);
-      setEnv(createdEnv);
-    } catch (e: unknown) {
-      setErr(getErrorMessage(e, "We couldn't create the developer key."));
-    } finally {
-      setCreating(false);
-    }
-  }
-
-  async function revokeKey(id: string) {
-    if (!merchantId) return;
-    if (!confirm("Revoke this API key? This cannot be undone.")) return;
-
-    setErr(null);
-    try {
-      const res = await fetch(`/api/proxy/v1/merchants/${merchantId}/api-keys/${id}/revoke`, {
-        method: "POST",
-        credentials: "include",
-      });
-      if (!res.ok) {
-        const t = await res.text();
-        throw new Error(t || "We couldn't revoke the developer key.");
-      }
-      await loadKeys(merchantId);
-    } catch (e: unknown) {
-      setErr(getErrorMessage(e, "We couldn't revoke the developer key."));
-    }
-  }
-
-  async function copy(text: string) {
-    await navigator.clipboard.writeText(text);
+  async function loadKeys(id: string) {
+    const response = await fetch(`/api/proxy/v1/merchants/${id}/api-keys`, { credentials: "include", cache: "no-store" });
+    if (!response.ok) throw new Error("Could not load API keys. Please refresh.");
+    setRows(parseApiKeys(await response.json()).items);
   }
 
   useEffect(() => {
-    (async () => {
+    let active = true;
+    void (async () => {
       try {
-        const mid = await loadActiveMerchant();
-        await loadKeys(mid);
-      } catch (e: unknown) {
-        setErr(getErrorMessage(e, "We couldn't load your merchant workspace."));
+        const response = await fetch("/api/active-merchant", { credentials: "include", cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load your workspace.");
+        const data: unknown = await response.json();
+        if (!isRecord(data) || typeof data.merchantId !== "string" || !data.merchantId) throw new Error("Select a workspace to manage API keys.");
+        if (!active) return;
+        setMerchantId(data.merchantId);
+        await loadKeys(data.merchantId);
+      } catch (error) {
+        if (active) setErr(getErrorMessage(error, "Could not load API keys."));
+      } finally {
+        if (active) setLoading(false);
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => { active = false; };
   }, []);
 
+  async function refresh() {
+    if (!merchantId) return;
+    setLoading(true);
+    setErr(null);
+    try { await loadKeys(merchantId); }
+    catch (error) { setErr(getErrorMessage(error, "Could not refresh API keys.")); }
+    finally { setLoading(false); }
+  }
+
+  async function createKey() {
+    if (!merchantId || !label.trim() || creating || secret) return;
+    setCreating(true);
+    setErr(null);
+    setNotice(null);
+    const environment = env;
+    try {
+      const response = await fetch(`/api/proxy/v1/merchants/${merchantId}/api-keys`, {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ label: label.trim(), environment }),
+      });
+      if (!response.ok) throw new Error("Could not create the API key. Please try again.");
+      const value = extractApiKeySecret(await response.json());
+      setSecret(value);
+      setCopied(false);
+      setCreatedEnv(environment);
+      setLabel("");
+      setNotice(value ? null : "Key created, but no secret was returned. If you need the full key, revoke this key and create another.");
+      try { await loadKeys(merchantId); }
+      catch { setErr("Key created, but the list could not refresh. Save your secret before refreshing."); }
+    } catch (error) { setErr(getErrorMessage(error, "Could not create the API key.")); }
+    finally { setCreating(false); }
+  }
+
+  async function copySecret() {
+    if (!secret) return;
+    try { await navigator.clipboard.writeText(secret); setCopied(true); }
+    catch { setErr("Copy failed. Select the secret below and copy it manually."); }
+  }
+
+  async function revokeKey(id: string) {
+    if (!merchantId || !confirm("Revoke this API key? Apps using it will stop working. This cannot be undone.")) return;
+    setErr(null);
+    try {
+      const response = await fetch(`/api/proxy/v1/merchants/${merchantId}/api-keys/${id}/revoke`, { method: "POST", credentials: "include" });
+      if (!response.ok) throw new Error("Could not revoke the key.");
+      await loadKeys(merchantId);
+    } catch (error) { setErr(getErrorMessage(error, "Could not revoke the key.")); }
+  }
+
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      <section className={cn(lightProductHeroClass, "relative overflow-hidden p-5 sm:p-6")}>
-        <div className="relative">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className={lightProductSectionEyebrowClass}>Developer keys</div>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#0a2540]">API keys</h1>
-              <p className={cn(lightProductMutedTextClass, "mt-2")}>Create a key, copy it once, then store it safely.</p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <span className={lightProductStatusPillClass(env === "test" ? "violet" : "success")}>
-                {env === "test" ? "Test mode" : "Live mode"}
-              </span>
-              <span className={lightProductStatusPillClass("muted")}>
-                {filteredRows.length} key{filteredRows.length === 1 ? "" : "s"}
-              </span>
-            </div>
-          </div>
-
-          <div className={cn(lightProductInsetPanelClass, "mt-5 flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between")}>
-              <div className="inline-flex rounded-2xl border border-white/44 bg-white/20 p-1.5 shadow-[0_8px_18px_rgba(133,156,180,0.08)] backdrop-blur-2xl">
-                <button
-                  className={cn(
-                    "min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold transition",
-                    env === "test"
-                      ? "bg-[linear-gradient(180deg,rgba(122,115,255,0.22)_0%,rgba(160,233,255,0.20)_100%)] text-[#0a2540]"
-                      : "text-[#425466] hover:bg-white/24"
-                  )}
-                  onClick={() => setEnv("test")}
-                >
-                  Test mode
-                </button>
-                <button
-                  className={cn(
-                    "min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold transition",
-                    env === "live"
-                      ? "bg-[linear-gradient(180deg,rgba(184,255,216,0.54)_0%,rgba(221,249,238,0.68)_100%)] text-[#0a2540]"
-                      : "text-[#425466] hover:bg-white/24"
-                  )}
-                  onClick={() => setEnv("live")}
-                >
-                  Live mode
-                </button>
-              </div>
-
-              <button className={publicSecondaryButtonClass} onClick={() => loadKeys()} disabled={loading} title="Refresh">
-                {loading ? "Refreshing..." : "Refresh"}
-              </button>
-
-              <button className={publicPrimaryButtonClass} onClick={() => setCreateOpen(true)} disabled={!merchantId}>
-                + Create API key
-              </button>
-          </div>
+    <div className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+      <header><h1 className="text-3xl font-semibold">API keys</h1><p className="console-muted mt-2 text-sm">Create a key and save your secret once.</p></header>
+      <section aria-labelledby="create-key-title" className={cn(lightProductPanelClass, "p-5 sm:p-6")}>
+        <h2 id="create-key-title" className="text-xl font-semibold">Create API key</h2>
+        <form className="mt-4 grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_180px_auto]" onSubmit={(event) => { event.preventDefault(); void createKey(); }}>
+          <label className="block text-sm">Key label<input required maxLength={100} className={cn(lightProductInputClass, "mt-2 w-full")} placeholder="e.g. Checkout integration" value={label} onChange={(event) => setLabel(event.target.value)} disabled={creating || !!secret} /></label>
+          <label className="block text-sm">Environment<select className={cn(lightProductInputClass, "mt-2 w-full")} value={env} onChange={(event) => setEnv(event.target.value as ApiEnv)} disabled={creating}><option value="test">Test</option><option value="live">Live</option></select></label>
+          <button className={cn(publicPrimaryButtonClass, "disabled:opacity-50")} disabled={!merchantId || !label.trim() || creating || !!secret}>{creating ? "Creating…" : "+ Create key"}</button>
+        </form>
+      </section>
+      {err ? <div role="alert" className="rounded-xl border border-rose-400/50 p-4 text-sm">{err}</div> : null}
+      {notice ? <div role="status" className={cn(lightProductPanelClass, "p-4 text-sm")}>{notice}</div> : null}
+      {secret ? <section aria-labelledby="new-secret-title" className={cn(lightProductPanelClass, "border border-[#c5f36b] p-5 sm:p-6")}>
+        <div role="status"><h2 id="new-secret-title" className="text-xl font-semibold">API key created · {createdEnv === "test" ? "Test" : "Live"}</h2><p className="console-muted mt-1 text-sm">Copy and save your secret now. It cannot be shown again.</p></div>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row"><input aria-label="New API key secret" readOnly value={secret} onFocus={(event) => event.target.select()} className={cn(lightProductInputClass, "min-w-0 flex-1 font-mono text-sm")} /><button className={publicPrimaryButtonClass} onClick={() => void copySecret()}>{copied ? "Copied" : "Copy secret"}</button></div>
+        <button className={cn(publicSecondaryButtonClass, "mt-4")} onClick={() => { if (copied || confirm("Have you saved this secret? It cannot be shown again.")) { setSecret(null); setCopied(false); } }}>Done — I saved it</button>
+      </section> : null}
+      <section className={cn(lightProductPanelClass, "overflow-hidden")}>
+        <div className="flex flex-wrap items-center justify-between gap-3 p-5"><h2 className="text-xl font-semibold">Your keys <span className="console-muted text-sm">· {env} ({visibleRows.length})</span></h2><button className={publicSecondaryButtonClass} onClick={() => void refresh()} disabled={loading || !merchantId}>{loading ? "Loading…" : "Refresh"}</button></div>
+        <div className="divide-y divide-[var(--console-border)]">
+          {loading ? <p className="console-muted p-5">Loading keys…</p> : !visibleRows.length ? <p className="console-muted p-5">{query ? "No matching keys." : "No keys in this environment yet."}</p> : visibleRows.map((key) => <div key={key.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0"><div className="font-medium">{key.label}</div><code className="console-muted mt-1 block break-all text-xs">{key.prefix || "ck"}_••••••••_{key.last4 || "????"}</code><div className="console-muted mt-1 text-xs">Created {new Date(key.createdAt).toLocaleDateString()}</div></div>
+            <div className="flex items-center gap-3"><span className={lightProductStatusPillClass(key.revokedAt ? "muted" : "success")}>{key.revokedAt ? "Revoked" : "Active"}</span><button className={cn(publicSecondaryButtonClass, "disabled:opacity-50")} disabled={!!key.revokedAt} onClick={() => void revokeKey(key.id)}>Revoke</button></div>
+          </div>)}
         </div>
       </section>
-
-      {err ? (
-        <div className="mt-6 rounded-2xl border border-rose-300/70 bg-rose-50/85 p-4 text-sm text-rose-700">
-          {err}
-        </div>
-      ) : null}
-
-      {createdSecret && revealOpen ? (
-        <section className={cn(lightProductPanelClass, "mt-5 border border-emerald-300/70 p-4 sm:p-5")} aria-live="polite">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div><div className="font-semibold text-[#0a2540]">API key created</div><p className="mt-1 text-sm text-[#425466]">Copy it now; it cannot be shown again.</p></div>
-            <div className="flex min-w-0 flex-1 gap-2 sm:max-w-2xl">
-              <code className="min-w-0 flex-1 overflow-x-auto rounded-xl border border-white/40 bg-white/20 p-3 text-sm text-[#0a2540]">{createdSecret}</code>
-              <button className={publicPrimaryButtonClass} onClick={async () => { await copy(createdSecret); setCopiedSecret(true); }} aria-label="Copy new API key">{copiedSecret ? "Copied" : "Copy key"}</button>
-            </div>
-            <button className={publicSecondaryButtonClass} onClick={() => setRevealOpen(false)}>Done</button>
-          </div>
-        </section>
-      ) : null}
-
-      <section className={cn(lightProductPanelClass, "mt-5 overflow-hidden")}>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/42 px-4 py-4 sm:px-5">
-          <div>
-            <div className="text-base font-semibold text-[#0a2540]">Your API keys</div>
-            <div className="mt-1 text-sm text-[#6b7c93]">{env === "test" ? "Test" : "Live"} environment · {filteredRows.length} keys</div>
-          </div>
-          <Badge tone={env === "test" ? "blue" : "green"}>{env === "test" ? "TEST" : "LIVE"}</Badge>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[620px] text-left text-sm">
-            <thead className="bg-white/22 text-[#6b7c93]">
-              <tr>
-                <th className="px-5 py-3">Label</th>
-                <th className="px-5 py-3">Key</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td className="px-5 py-8 text-[#6b7c93]" colSpan={4}>
-                    Loading keys...
-                  </td>
-                </tr>
-              ) : filteredRows.length === 0 ? (
-                <tr>
-                  <td className="px-5 py-12 text-center text-[#6b7c93]" colSpan={4}>
-                    {searchQuery ? (
-                      <>
-                        No <span className="font-medium text-[#0a2540]">{env}</span> keys match{" "}
-                        <span className="font-medium text-[#0a2540]">“{searchQuery}”</span>.
-                      </>
-                    ) : (
-                      <>
-                        No keys yet for <span className="font-medium text-[#0a2540]">{env}</span>. Create one to
-                        start your integration.
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ) : (
-                filteredRows.map((k) => {
-                  const revoked = !!k.revokedAt;
-
-                  return (
-                    <tr key={k.id} className="border-t border-white/40 transition hover:bg-white/18">
-                      <td className="px-5 py-4">
-                        <div className="font-medium text-[#0a2540]">{k.label}</div>
-                      </td>
-
-                      <td className="px-5 py-4 text-[#0a2540]">
-                        <MaskedKey prefix={k.prefix} last4={k.last4} />
-                      </td>
-
-                      <td className="px-5 py-4">
-                        {revoked ? <Badge tone="red">REVOKED</Badge> : <Badge tone="gray">ACTIVE</Badge>}
-                      </td>
-
-                      <td className="px-5 py-4">
-                        <div className="flex justify-end gap-2">
-                          <button
-                            className={cn(lightProductCompactGhostButtonClass, "px-3 py-1.5 text-xs")}
-                            onClick={() => copy(`${k.prefix ?? "ck"}_${k.last4 ?? ""}`)}
-                            title="Copies the masked key identifier"
-                          >
-                            Copy ID
-                          </button>
-                          <button
-                            className={cn(lightProductCompactGhostButtonClass, "px-3 py-1.5 text-xs disabled:opacity-50")}
-                            disabled={revoked}
-                            onClick={() => revokeKey(k.id)}
-                          >
-                            Revoke
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="border-t border-white/42 px-5 py-4 text-xs text-[#6b7c93]">Secret keys are shown only once when created. Save them in a secure password manager.</div>
-      </section>
-
-      <Modal
-        open={createOpen}
-        title="Create secret key"
-        onClose={() => (creating ? null : setCreateOpen(false))}
-        footer={
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-[#6b7c93]">
-              Mode: <span className="font-medium text-[#0a2540]">{env.toUpperCase()}</span>
-            </span>
-            <div className="flex gap-2">
-              <button className={lightProductCompactGhostButtonClass} onClick={() => setCreateOpen(false)} disabled={creating}>
-                Cancel
-              </button>
-              <button
-                className={cn(lightProductCompactPrimaryButtonClass, "disabled:opacity-60")}
-                onClick={createKey}
-                disabled={creating || !newLabel.trim()}
-              >
-                {creating ? "Creating..." : "Create"}
-              </button>
-            </div>
-          </div>
-        }
-      >
-        <div className="space-y-3">
-          <div className={lightProductMutedTextClass}>
-            This will generate a new secret key for your current merchant and selected environment.
-          </div>
-
-          <label className="block">
-            <div className="mb-1 text-xs uppercase tracking-[0.16em] text-[#6b7c93]">Label</div>
-            <input
-              className={cn(lightProductInputClass, "min-h-[44px] rounded-xl px-3 py-2")}
-              value={newLabel}
-              onChange={(e) => setNewLabel(e.target.value)}
-              placeholder="e.g. checkout-backend, production-server"
-            />
-          </label>
-        </div>
-      </Modal>
-
-      <Modal
-        open={revealOpen}
-        title="Copy your secret key"
-        onClose={() => setRevealOpen(false)}
-        footer={
-          <div className="flex justify-end gap-2">
-            <button className={lightProductCompactGhostButtonClass} onClick={() => setRevealOpen(false)}>
-              Done
-            </button>
-            <button
-              className={cn(lightProductCompactPrimaryButtonClass, "disabled:opacity-60")}
-              onClick={() => createdSecret && copy(createdSecret)}
-              disabled={!createdSecret}
-            >
-              Copy secret
-            </button>
-          </div>
-        }
-      >
-        <div className="space-y-3">
-          <div className="rounded-xl border border-amber-300/70 bg-amber-50/85 p-3 text-sm text-amber-700">
-            This is the only time you’ll be able to see this secret key.
-          </div>
-
-          <div className={cn(lightProductInsetPanelClass, "p-3")}>
-            <code className="break-all text-sm text-[#0a2540]" style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
-              {createdSecret ?? "Your secret key is not available to display again. Create a new key if you need another copy."}
-            </code>
-          </div>
-        </div>
-      </Modal>
     </div>
   );
 }
