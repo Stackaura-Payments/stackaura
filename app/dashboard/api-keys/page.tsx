@@ -119,6 +119,7 @@ export default function ApiKeysPage() {
 
   const [revealOpen, setRevealOpen] = useState(false);
   const [createdSecret, setCreatedSecret] = useState<string | null>(null);
+  const [copiedSecret, setCopiedSecret] = useState(false);
 
   const searchQuery = searchParams.get("q")?.trim().toLowerCase() ?? "";
 
@@ -206,6 +207,7 @@ export default function ApiKeysPage() {
 
       if (keyPlain) {
         setCreatedSecret(keyPlain);
+        setCopiedSecret(false);
         setRevealOpen(true);
       } else {
         setCreatedSecret(null);
@@ -259,20 +261,13 @@ export default function ApiKeysPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      <section className={cn(lightProductHeroClass, "relative overflow-hidden p-6 lg:p-7")}>
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_10%_18%,rgba(255,255,255,0.34),transparent_20%),radial-gradient(circle_at_88%_18%,rgba(122,115,255,0.10),transparent_24%)]" />
-
+      <section className={cn(lightProductHeroClass, "relative overflow-hidden p-5 sm:p-6")}>
         <div className="relative">
-          <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
-            <div className="max-w-3xl">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
               <div className={lightProductSectionEyebrowClass}>Developer keys</div>
-              <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#0a2540] sm:text-5xl">
-                API keys
-              </h1>
-              <p className={cn(lightProductMutedTextClass, "mt-4 max-w-3xl")}>
-                Create, reveal once, copy, and revoke merchant secret keys across test and live
-                environments without leaving the authenticated Stackaura product experience.
-              </p>
+              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#0a2540]">API keys</h1>
+              <p className={cn(lightProductMutedTextClass, "mt-2")}>Create a key, copy it once, then store it safely.</p>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -285,22 +280,7 @@ export default function ApiKeysPage() {
             </div>
           </div>
 
-          <div className="mt-6 grid gap-4 xl:grid-cols-[1fr_auto]">
-            <div className={cn(lightProductInsetPanelClass, "p-4")}>
-              <div className="text-xs uppercase tracking-[0.2em] text-[#6b7c93]">Selected merchant</div>
-              <div className="mt-3 break-all font-mono text-sm text-[#0a2540]">{merchantId ?? "—"}</div>
-              <div className="mt-2 text-sm text-[#425466]">
-                Keys below are filtered by the active environment and can only be fully revealed at
-                creation time if the backend returns the secret.
-              </div>
-              {searchQuery ? (
-                <div className="mt-3">
-                  <Badge tone="blue">Search: {searchQuery}</Badge>
-                </div>
-              ) : null}
-            </div>
-
-            <div className={cn(lightProductInsetPanelClass, "flex flex-col gap-3 p-3 sm:flex-row sm:items-center")}>
+          <div className={cn(lightProductInsetPanelClass, "mt-5 flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between")}>
               <div className="inline-flex rounded-2xl border border-white/44 bg-white/20 p-1.5 shadow-[0_8px_18px_rgba(133,156,180,0.08)] backdrop-blur-2xl">
                 <button
                   className={cn(
@@ -331,9 +311,8 @@ export default function ApiKeysPage() {
               </button>
 
               <button className={publicPrimaryButtonClass} onClick={() => setCreateOpen(true)} disabled={!merchantId}>
-                Create secret key
+                + Create API key
               </button>
-            </div>
           </div>
         </div>
       </section>
@@ -344,26 +323,35 @@ export default function ApiKeysPage() {
         </div>
       ) : null}
 
-      <section className={cn(lightProductPanelClass, "mt-6 overflow-hidden")}>
-        <div className="flex items-center justify-between border-b border-white/42 px-5 py-4">
-          <div>
-            <div className="text-base font-semibold text-[#0a2540]">Secret keys</div>
-            <div className="mt-1 text-xs uppercase tracking-[0.16em] text-[#6b7c93]">
-              {env.toUpperCase()} environment
+      {createdSecret && revealOpen ? (
+        <section className={cn(lightProductPanelClass, "mt-5 border border-emerald-300/70 p-4 sm:p-5")} aria-live="polite">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div><div className="font-semibold text-[#0a2540]">API key created</div><p className="mt-1 text-sm text-[#425466]">Copy it now; it cannot be shown again.</p></div>
+            <div className="flex min-w-0 flex-1 gap-2 sm:max-w-2xl">
+              <code className="min-w-0 flex-1 overflow-x-auto rounded-xl border border-white/40 bg-white/20 p-3 text-sm text-[#0a2540]">{createdSecret}</code>
+              <button className={publicPrimaryButtonClass} onClick={async () => { await copy(createdSecret); setCopiedSecret(true); }} aria-label="Copy new API key">{copiedSecret ? "Copied" : "Copy key"}</button>
             </div>
+            <button className={publicSecondaryButtonClass} onClick={() => setRevealOpen(false)}>Done</button>
+          </div>
+        </section>
+      ) : null}
+
+      <section className={cn(lightProductPanelClass, "mt-5 overflow-hidden")}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/42 px-4 py-4 sm:px-5">
+          <div>
+            <div className="text-base font-semibold text-[#0a2540]">Your API keys</div>
+            <div className="mt-1 text-sm text-[#6b7c93]">{env === "test" ? "Test" : "Live"} environment · {filteredRows.length} keys</div>
           </div>
           <Badge tone={env === "test" ? "blue" : "green"}>{env === "test" ? "TEST" : "LIVE"}</Badge>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[780px] text-left text-sm">
+          <table className="w-full min-w-[620px] text-left text-sm">
             <thead className="bg-white/22 text-[#6b7c93]">
               <tr>
                 <th className="px-5 py-3">Label</th>
                 <th className="px-5 py-3">Key</th>
-                <th className="px-5 py-3">Mode</th>
                 <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3">Created</th>
                 <th className="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -371,13 +359,13 @@ export default function ApiKeysPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td className="px-5 py-8 text-[#6b7c93]" colSpan={6}>
+                  <td className="px-5 py-8 text-[#6b7c93]" colSpan={4}>
                     Loading keys...
                   </td>
                 </tr>
               ) : filteredRows.length === 0 ? (
                 <tr>
-                  <td className="px-5 py-12 text-center text-[#6b7c93]" colSpan={6}>
+                  <td className="px-5 py-12 text-center text-[#6b7c93]" colSpan={4}>
                     {searchQuery ? (
                       <>
                         No <span className="font-medium text-[#0a2540]">{env}</span> keys match{" "}
@@ -406,25 +394,17 @@ export default function ApiKeysPage() {
                       </td>
 
                       <td className="px-5 py-4">
-                        <Badge tone={resolveEnv(k) === "test" ? "blue" : "green"}>
-                          {resolveEnv(k).toUpperCase()}
-                        </Badge>
-                      </td>
-
-                      <td className="px-5 py-4">
                         {revoked ? <Badge tone="red">REVOKED</Badge> : <Badge tone="gray">ACTIVE</Badge>}
                       </td>
-
-                      <td className="px-5 py-4 text-[#425466]">{formatDate(k.createdAt)}</td>
 
                       <td className="px-5 py-4">
                         <div className="flex justify-end gap-2">
                           <button
                             className={cn(lightProductCompactGhostButtonClass, "px-3 py-1.5 text-xs")}
                             onClick={() => copy(`${k.prefix ?? "ck"}_${k.last4 ?? ""}`)}
-                            title="Copies the masked key value shown in this table"
+                            title="Copies the masked key identifier"
                           >
-                            Copy masked key
+                            Copy ID
                           </button>
                           <button
                             className={cn(lightProductCompactGhostButtonClass, "px-3 py-1.5 text-xs disabled:opacity-50")}
@@ -443,9 +423,7 @@ export default function ApiKeysPage() {
           </table>
         </div>
 
-        <div className="border-t border-white/42 px-5 py-4 text-xs text-[#6b7c93]">
-          Tip: Store secrets in a password manager. You won’t be able to reveal them again later.
-        </div>
+        <div className="border-t border-white/42 px-5 py-4 text-xs text-[#6b7c93]">Secret keys are shown only once when created. Save them in a secure password manager.</div>
       </section>
 
       <Modal
