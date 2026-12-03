@@ -16,6 +16,7 @@ export type AuthMeResponse = {
       email: string;
       isActive: boolean;
       planCode?: string;
+      requestedPlanCode?: string | null;
       plan?: {
         code: string;
         source?: string;

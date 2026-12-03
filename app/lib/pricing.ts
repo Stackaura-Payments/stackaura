@@ -91,8 +91,8 @@ const homepageMeta: Record<
     bullets: ["Auto routing", "Hosted checkout", "Unified API access"],
     featured: false,
     badge: null,
-    ctaHref: "/signup",
-    ctaLabel: "Start accepting payments",
+    ctaHref: "/signup?plan=starter",
+    ctaLabel: "Request Starter",
   },
   growth: {
     name: "Growth",
@@ -104,14 +104,14 @@ const homepageMeta: Record<
     ],
     featured: true,
     badge: "Most popular",
-    ctaHref: "/signup",
-    ctaLabel: "Explore Growth",
+    ctaHref: "/signup?plan=growth",
+    ctaLabel: "Request Growth",
   },
   scale: {
     name: "Scale",
     audience:
-      "For larger merchants that need custom routing and optimization support.",
-    bullets: ["Custom routing support", "Custom optimization", "Priority support"],
+      "For larger merchants who want to discuss their routing and pricing needs.",
+    bullets: ["Hosted checkout and API access", "Manual gateway selection and fallback", "Discuss commercial terms with sales"],
     featured: false,
     badge: "Enterprise",
     ctaHref: "/contact",
@@ -127,7 +127,7 @@ const pricingPageMeta: Record<
     name: "Starter",
     audience: "Best for getting started",
     description:
-      "A clean starting point for merchants who want unified checkout, auto routing, and one integration into multiple gateways.",
+      "Hosted checkout and a unified API with automatic gateway routing.",
     features: [
       { label: "Auto routing", included: true },
       { label: "Hosted checkout", included: true },
@@ -137,37 +137,38 @@ const pricingPageMeta: Record<
     ],
     badge: null,
     featured: false,
-    ctaLabel: "Start accepting payments",
-    ctaHref: "/signup",
+    ctaLabel: "Request Starter",
+    ctaHref: "/signup?plan=starter",
   },
   growth: {
     name: "Growth",
     audience: "Best for growing businesses",
     description:
-      "Built for teams that need smarter routing, explicit gateway control, and payment recovery as volume grows.",
+      "Hosted checkout and a unified API, plus manual gateway selection and fallback routing.",
     features: [
       { label: "Auto routing", included: true },
       { label: "Manual gateway selection", included: true },
       { label: "Fallback routing", included: true },
       { label: "Multi-gateway orchestration", included: true },
-      { label: "Operational visibility", included: true },
+      { label: "Hosted checkout", included: true },
+      { label: "Unified API", included: true },
     ],
     badge: "Most popular",
     featured: true,
-    ctaLabel: "Explore Growth",
-    ctaHref: "/signup",
+    ctaLabel: "Request Growth",
+    ctaHref: "/signup?plan=growth",
   },
   scale: {
     name: "Scale",
     audience: "Best for larger or high-volume merchants",
     description:
-      "For platforms and larger merchants that want custom routing support, optimization guidance, and commercial flexibility.",
+      "For larger merchants and platforms. Talk to sales about your volume, routing needs, and commercial terms.",
     features: [
-      { label: "Everything in Growth", included: true },
-      { label: "Custom routing support", included: "Coming / enterprise" },
-      { label: "Priority support", included: "Coming / enterprise" },
-      { label: "Custom optimization", included: "Coming / enterprise" },
-      { label: "Volume-based commercial model", included: true },
+      { label: "Hosted checkout", included: true },
+      { label: "Unified API", included: true },
+      { label: "Auto routing", included: true },
+      { label: "Manual gateway selection", included: true },
+      { label: "Fallback routing", included: true },
     ],
     badge: "Enterprise",
     featured: false,
@@ -189,13 +190,13 @@ const signupMeta: Record<
   growth: {
     code: "growth",
     name: "Growth",
-    description: "Smart routing, fallback, and multi-gateway orchestration.",
+    description: "Hosted checkout and API access, plus manual gateway selection and fallback routing.",
     featured: true,
   },
   scale: {
     code: "scale",
     name: "Scale",
-    description: "Custom routing support and optimization for larger teams.",
+    description: "For larger teams with custom commercial needs. Contact sales.",
     featured: false,
   },
 };
@@ -221,13 +222,17 @@ function resolvePlanHeadline(plan: PricingPlanResponse) {
     return {
       price: "Custom pricing",
       priceSuffix: "",
-      priceSupportingLine: hasExplicitScalePricing ? plan.display.startingFromPrice : null,
+      priceSupportingLine:
+        (hasExplicitScalePricing ? plan.display.startingFromPrice : null) ??
+        "Contact sales to discuss your rate.",
     };
   }
 
   return {
     ...splitPerTransactionLabel(plan.display.fromPrice),
-    priceSupportingLine: null,
+    priceSupportingLine: plan.display.fromPrice === "Custom pricing"
+      ? "Your Stackaura rate is confirmed separately."
+      : "The starting price is not a confirmed rate.",
   };
 }
 

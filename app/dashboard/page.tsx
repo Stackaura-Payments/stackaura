@@ -3,26 +3,29 @@ import { redirect } from "next/navigation";
 import { ArrowRight, CreditCard, Link2, ShieldCheck } from "lucide-react";
 import ApiKeyWelcome from "./api-key-welcome";
 import MerchantSwitcher from "./merchant-switcher";
-import { getMerchantGatewayConnections, getSelectedMerchantWorkspace, getWorkspaceAnalytics } from "./console-data";
-import { cn, lightProductHeroClass, lightProductPanelClass, lightProductSectionEyebrowClass, lightProductStatusPillClass, publicPrimaryButtonClass, publicSecondaryButtonClass } from "./console-ui";
+import { getMerchantGatewayConnections, getMerchantTestKeyEvidence, getSelectedMerchantWorkspace, getWorkspaceAnalytics } from "./console-data";
+import { getFirstPaymentChecklist, providerSetupEvidence } from "../lib/first-payment-checklist";
+import { cn, lightProductHeroClass, lightProductPanelClass, lightProductSectionEyebrowClass, lightProductStatusPillClass, publicSecondaryButtonClass } from "./console-ui";
 import { formatCurrencyFromCents, formatDateTime, formatNumber, formatPercent, paymentStatusTone } from "./console-utils";
 
 export default async function DashboardOverviewPage() {
   const workspace = await getSelectedMerchantWorkspace();
   if (!workspace) redirect("/login");
 
-  const [analytics, gateways] = await Promise.all([
+  // Scope the checklist to a workspace present in the authenticated memberships,
+  // not a stale workspace cookie after a switch.
+  const onboardingMerchantId = workspace.selectedMembership?.merchant.id === workspace.selectedMerchantId
+    ? workspace.selectedMerchantId
+    : null;
+  const [analytics, gateways, testKey] = await Promise.all([
     getWorkspaceAnalytics(workspace.selectedMerchantId),
-    getMerchantGatewayConnections(workspace.selectedMerchantId).catch(() => null),
+    getMerchantGatewayConnections(onboardingMerchantId),
+    getMerchantTestKeyEvidence(onboardingMerchantId),
   ]);
-  const connectedGateways = gateways?.filter((gateway) => gateway.connected).length;
-  const nextAction = connectedGateways === 0
-    ? { title: "Connect your first gateway", detail: "Add a payment provider to start accepting payments.", href: "/dashboard/gateways", label: "Connect gateway" }
-    : analytics.totalPayments === 0
-      ? { title: "Create your first payment link", detail: "Share a checkout link with a customer.", href: "/payment-links", label: "Create link" }
-      : { title: "Review your payments", detail: "See the latest transactions and their status.", href: "/dashboard/payments", label: "View payments" };
+  const provider = providerSetupEvidence(gateways);
+  const onboarding = onboardingMerchantId ? getFirstPaymentChecklist({ provider, testKey, workspaceActive: workspace.isMerchantActive }) : [];
   const actions = [
-    { title: "Connect gateway", detail: connectedGateways === undefined ? "Manage payment providers" : `${connectedGateways} connected`, href: "/dashboard/gateways", icon: CreditCard },
+    { title: "Connect gateway", detail: provider === "confirmed" ? "Review your configured providers" : "Manage payment providers", href: "/dashboard/gateways", icon: CreditCard },
     { title: "Create payment link", detail: "Create and share checkout", href: "/payment-links", icon: Link2 },
     { title: "Review verification", detail: "Check your onboarding progress", href: "/dashboard/verification/individual", icon: ShieldCheck },
   ];
@@ -39,7 +42,7 @@ export default async function DashboardOverviewPage() {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <div className={lightProductSectionEyebrowClass}>Overview</div>
-            <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Your workspace is ready</h1>
+            <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Merchant workspace</h1>
             <p className="console-muted mt-2 text-sm">{workspace.selectedMerchantName}</p>
             <span className={cn(lightProductStatusPillClass(workspace.isMerchantActive ? "success" : "muted"), "mt-4 inline-flex")}>
               {workspace.isMerchantActive ? "Active workspace" : "Workspace inactive"}
@@ -50,6 +53,28 @@ export default async function DashboardOverviewPage() {
           </div>
         </div>
       </section>
+
+      {onboarding.length > 0 && (
+        <section aria-labelledby="first-payment-checklist" className={cn(lightProductPanelClass, "p-5 sm:p-6")}>
+          <div className={lightProductSectionEyebrowClass}>Onboarding</div>
+          <h2 id="first-payment-checklist" className="mt-2 text-xl font-semibold">Set up your first payment</h2>
+          <p className="console-muted mt-1 text-sm">Configure your workspace and test it before accepting real payments.</p>
+          <ol className="mt-4 divide-y divide-[var(--console-border)]">
+            {onboarding.map((step, index) => (
+              <li key={step.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-semibold">{index + 1}. {step.title}</h3>
+                    <span className={lightProductStatusPillClass(step.tone)}>{step.status}</span>
+                  </div>
+                  <p className="console-muted mt-1 text-sm">{step.detail}</p>
+                </div>
+                <Link href={step.href} className={cn(publicSecondaryButtonClass, "shrink-0 self-start sm:self-auto")}>{step.action}</Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section aria-labelledby="overview-actions" className="space-y-4">
         <h2 id="overview-actions" className="text-xl font-semibold">What would you like to do?</h2>
@@ -75,13 +100,6 @@ export default async function DashboardOverviewPage() {
             <div className="mt-2 truncate text-xl font-semibold sm:text-2xl" title={metric.value}>{metric.value}</div>
           </div>
         ))}
-      </section>
-
-      <section className={cn(lightProductPanelClass, "p-5 sm:p-6")}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><div className={lightProductSectionEyebrowClass}>Next best action</div><h2 className="mt-2 text-xl font-semibold">{nextAction.title}</h2><p className="console-muted mt-1 text-sm">{nextAction.detail}</p></div>
-          <Link href={nextAction.href} className={publicPrimaryButtonClass}>{nextAction.label} <ArrowRight aria-hidden="true" className="ml-2 inline h-4 w-4" /></Link>
-        </div>
       </section>
 
       <section className={cn(lightProductPanelClass, "p-5 sm:p-6")}>

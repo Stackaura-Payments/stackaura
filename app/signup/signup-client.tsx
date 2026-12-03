@@ -14,6 +14,7 @@ import {
   publicInputClass,
 } from "../components/stackaura-ui";
 import { initiateOzowSignupPayment } from "../lib/ozow";
+import { parseRequestedPlanCode, type RequestedPlanCode } from "../lib/requested-plan";
 
 const DEFAULT_COUNTRY = "South Africa";
 const MIN_PASSWORD_LENGTH = 8;
@@ -236,15 +237,17 @@ function EyeIcon({ visible }: { visible: boolean }) {
 
 export default function SignupClient({
   plans,
+  initialRequestedPlan,
 }: {
   plans: readonly SignupPlanOption[];
+  initialRequestedPlan: RequestedPlanCode | null;
 }) {
   const router = useRouter();
 
   const [businessName, setBusinessName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [selectedPlan, setSelectedPlan] = useState<PlanCode | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<RequestedPlanCode | null>(initialRequestedPlan);
   const [submissionMode, setSubmissionMode] = useState<SubmissionMode>(null);
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const [fieldErrors, setFieldErrors] = useState<SignupErrors>({});
@@ -306,6 +309,7 @@ export default function SignupClient({
         email: nextFields.email,
         password: nextFields.password,
         country: DEFAULT_COUNTRY,
+        ...(selectedPlan ? { requestedPlanCode: selectedPlan } : {}),
       }),
     });
 
@@ -410,8 +414,8 @@ export default function SignupClient({
 
   const planNote =
     selectedPlan === null
-      ? "Choose the plan preference that best fits your routing and support needs. You can adjust plan alignment as your payment stack grows."
-      : `${plans.find((plan) => plan.code === selectedPlan)?.name ?? "Your selected"} plan preference can be refined as your routing needs evolve.`;
+      ? "Choose Starter or Growth to save a plan request with standard signup."
+      : `${plans.find((plan) => plan.code === selectedPlan)?.name ?? "Your selection"} will be saved as your requested plan with standard signup.`;
 
   return (
     <AuthShell
@@ -424,7 +428,7 @@ export default function SignupClient({
         eyebrow="Create account"
         title="Open your merchant workspace"
         description="Create your account, then continue to Individual Verification before setting up your business profile."
-        status="Choose your plan"
+        status="Request a plan"
         statusTone="muted"
       >
         <SocialSignIn />
@@ -552,17 +556,20 @@ export default function SignupClient({
           </label>
 
           <div>
-            <div className={publicFieldLabelClass}>Starting plan</div>
+            <div className={publicFieldLabelClass}>Requested plan</div>
 
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {plans.map((plan) => {
-                const selected = selectedPlan === plan.code;
+                const code = parseRequestedPlanCode(plan.code);
+                if (!code) return null;
+                const selected = selectedPlan === code;
 
                 return (
                   <button
                     key={plan.code}
                     type="button"
-                    onClick={() => setSelectedPlan(plan.code)}
+                    aria-pressed={selected}
+                    onClick={() => setSelectedPlan(code)}
                     disabled={isBusy}
                     className={cn(
                       "h-full rounded-[5px] border p-4 text-left transition duration-200 ease-out disabled:cursor-not-allowed disabled:opacity-70",
@@ -609,7 +616,12 @@ export default function SignupClient({
               })}
             </div>
 
-            <p className="mt-3 text-sm leading-6 text-[#b9cbc3]">{planNote}</p>
+            <p className="mt-3 text-sm leading-6 text-[#b9cbc3]" aria-live="polite">{planNote}</p>
+            <p className="mt-2 text-sm leading-6 text-[#b9cbc3]">
+              Requesting a plan does not activate it or change your billing.
+              Confirm your Stackaura rate before going live.
+            </p>
+            <p className="mt-2 text-sm">Need Scale? <Link className="underline" href="/contact">Talk to sales</Link>.</p>
           </div>
 
           <button
