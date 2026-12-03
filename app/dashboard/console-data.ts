@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { parseApiKeys, type ApiKeyRow } from "../lib/api-keys";
 import { getServerMe, type AuthMeResponse } from "../lib/auth";
+import { testKeySetupEvidence, type SetupEvidence } from "../lib/first-payment-checklist";
 import {
   getServerMerchantAnalytics,
   type MerchantAnalyticsResponse,
@@ -27,6 +28,7 @@ export type MerchantGatewayConnection = {
   key: GatewayKey;
   label: string;
   connected: boolean;
+  connectionKnown: boolean;
   testMode: boolean;
   updatedAt: string | null;
   details: Record<string, string | boolean | null>;
@@ -191,7 +193,7 @@ function pickString(record: Record<string, unknown>, keys: string[]) {
   return null;
 }
 
-function pickBoolean(record: Record<string, unknown>, keys: string[]) {
+function readBoolean(record: Record<string, unknown>, keys: string[]) {
   for (const key of keys) {
     const value = record[key];
     if (typeof value === "boolean") return value;
@@ -202,7 +204,11 @@ function pickBoolean(record: Record<string, unknown>, keys: string[]) {
     }
   }
 
-  return false;
+  return null;
+}
+
+function pickBoolean(record: Record<string, unknown>, keys: string[]) {
+  return readBoolean(record, keys) ?? false;
 }
 
 function parseGatewayConnection(
@@ -216,12 +222,13 @@ function parseGatewayConnection(
     const siteCodeMasked = pickString(record, ["siteCodeMasked", "siteCode", "ozowSiteCode"]);
     const hasApiKey = pickBoolean(record, ["hasApiKey", "ozowApiKeyConfigured"]);
     const hasPrivateKey = pickBoolean(record, ["hasPrivateKey", "ozowPrivateKeyConfigured"]);
+    const reportedConnection = readBoolean(record, ["connected", "configured", "ozowConfigured"]);
+    const configured = Boolean(siteCodeMasked && hasApiKey && hasPrivateKey);
     return {
       key,
       label,
-      connected:
-        pickBoolean(record, ["connected", "configured", "ozowConfigured"]) ||
-        Boolean(siteCodeMasked && hasApiKey && hasPrivateKey),
+      connected: reportedConnection ?? configured,
+      connectionKnown: reportedConnection !== null || configured,
       testMode: pickBoolean(record, ["testMode", "ozowTestMode"]),
       updatedAt: pickString(record, ["updatedAt", "lastUpdatedAt"]),
       details: {
@@ -235,12 +242,13 @@ function parseGatewayConnection(
   if (key === "yoco") {
     const hasPublicKey = pickBoolean(record, ["hasPublicKey"]);
     const hasSecretKey = pickBoolean(record, ["hasSecretKey"]);
+    const reportedConnection = readBoolean(record, ["connected", "configured", "yocoConfigured"]);
+    const configured = hasPublicKey && hasSecretKey;
     return {
       key,
       label,
-      connected:
-        pickBoolean(record, ["connected", "configured", "yocoConfigured"]) ||
-        (hasPublicKey && hasSecretKey),
+      connected: reportedConnection ?? configured,
+      connectionKnown: reportedConnection !== null || configured,
       testMode: pickBoolean(record, ["testMode"]),
       updatedAt: pickString(record, ["updatedAt", "lastUpdatedAt"]),
       details: {
@@ -250,16 +258,17 @@ function parseGatewayConnection(
     };
   }
 
-  const hasSecretKey = pickBoolean(record, ["hasSecretKey"]);
+  const hasSecretKey = readBoolean(record, ["hasSecretKey"]);
+  const reportedConnection = readBoolean(record, ["connected", "configured", "paystackConfigured"]);
   return {
     key,
     label,
-    connected:
-      pickBoolean(record, ["connected", "configured", "paystackConfigured"]) || hasSecretKey,
+    connected: reportedConnection ?? hasSecretKey ?? false,
+    connectionKnown: reportedConnection !== null || hasSecretKey !== null,
     testMode: pickBoolean(record, ["testMode"]),
     updatedAt: pickString(record, ["updatedAt", "lastUpdatedAt"]),
     details: {
-      hasSecretKey,
+      hasSecretKey: hasSecretKey ?? false,
     },
   };
 }
@@ -340,23 +349,30 @@ export async function getMerchantGatewayConnections(merchantId: string | null | 
     return [] as MerchantGatewayConnection[];
   }
 
-  const [ozowRes, yocoRes, paystackRes] = await Promise.all([
-    fetchSessionScoped(`/v1/merchants/${merchantId}/gateways/ozow`),
-    fetchSessionScoped(`/v1/merchants/${merchantId}/gateways/yoco`),
-    fetchSessionScoped(`/v1/merchants/${merchantId}/gateways/paystack`),
-  ]);
+  const gateways = [["ozow", "Ozow"], ["yoco", "Yoco"], ["paystack", "Paystack"]] as const;
+  return Promise.all(gateways.map(async ([key, label]) => {
+    const payload = await (async () => {
+      try {
+        const response = await fetchSessionScoped(`/v1/merchants/${merchantId}/gateways/${key}`);
+        return response.ok ? (await response.json()) as unknown : null;
+      } catch {
+        return null;
+      }
+    })();
+    return parseGatewayConnection(key, label, payload);
+  }));
+}
 
-  const [ozowPayload, yocoPayload, paystackPayload] = await Promise.all([
-    ozowRes.ok ? ozowRes.json() : Promise.resolve(null),
-    yocoRes.ok ? yocoRes.json() : Promise.resolve(null),
-    paystackRes.ok ? paystackRes.json() : Promise.resolve(null),
-  ]);
-
-  return [
-    parseGatewayConnection("ozow", "Ozow", ozowPayload),
-    parseGatewayConnection("yoco", "Yoco", yocoPayload),
-    parseGatewayConnection("paystack", "Paystack", paystackPayload),
-  ];
+export async function getMerchantTestKeyEvidence(
+  merchantId: string | null | undefined,
+): Promise<SetupEvidence> {
+  if (!merchantId) return "unknown";
+  try {
+    const response = await fetchSessionScoped(`/v1/merchants/${merchantId}/api-keys`);
+    return response.ok ? testKeySetupEvidence(await response.json()) : "unknown";
+  } catch {
+    return "unknown";
+  }
 }
 
 export async function getMerchantSupportOverview(merchantId: string | null | undefined) {
@@ -471,7 +487,7 @@ export async function buildDashboardSearchResults(
       id: `gateway:${item.key}`,
       kind: "gateway",
       label: item.label,
-      description: item.connected ? "Gateway connected" : "Gateway not connected",
+      description: !item.connectionKnown ? "Gateway status not verified" : item.connected ? "Gateway configured" : "Gateway not configured",
       href: `/dashboard/gateways#${item.key}`,
     }));
 
@@ -540,7 +556,7 @@ export async function buildDashboardNotifications(
     });
   }
 
-  for (const gateway of gateways.filter((item) => !item.connected)) {
+  for (const gateway of gateways.filter((item) => item.connectionKnown && !item.connected)) {
     items.push({
       id: `gateway:${gateway.key}:${gateway.updatedAt ?? supportOverview?.merchantContext.generatedAt ?? "pending"}`,
       kind: "gateway_issue",

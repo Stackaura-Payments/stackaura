@@ -22,7 +22,7 @@ export default function PricingSection({ tiers, className }: { tiers: readonly H
         <div className="max-w-[700px]">
           <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.12em] text-[#217a64]"><span className="h-0.5 w-6 bg-current" aria-hidden="true" />Pricing</p>
           <h2 id="pricing-title" className="mt-5 text-3xl font-semibold leading-tight sm:text-[42px]">A plan for the way you process payments.</h2>
-          <p className="mt-5 max-w-[60ch] text-sm leading-7 text-[#59706c] sm:text-base">Choose the orchestration capabilities your team needs. Gateway fees are charged separately through connected payment providers.</p>
+          <p className="mt-5 max-w-[60ch] text-sm leading-7 text-[#59706c] sm:text-base">Compare payment capabilities, then request Starter or Growth at signup or talk to sales about Scale. Stackaura pricing is confirmed separately from payment provider fees.</p>
         </div>
         <Link href="/pricing" className="inline-flex shrink-0 items-center gap-2 self-start border-b border-[#217a64] pb-1 text-sm font-bold text-[#217a64] transition hover:gap-3 sm:self-auto">View full pricing <ArrowRight className="size-4" aria-hidden="true" /></Link>
       </div>

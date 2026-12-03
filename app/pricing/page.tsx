@@ -46,18 +46,7 @@ const comparisonRows = [
     growth: "Included",
     scale: "Included",
   },
-  {
-    feature: "Merchant support level",
-    starter: "Standard",
-    growth: "Priority growth support",
-    scale: "Custom / enterprise",
-  },
-  {
-    feature: "Custom pricing availability",
-    starter: "No",
-    growth: "Volume review",
-    scale: "Yes",
-  },
+
 ] as const;
 
 const whyChooseStackaura = [
@@ -95,14 +84,14 @@ const faqs = [
       "Growth is the right fit when you want more than simple checkout and need manual gateway control, fallback routing, and multi-gateway orchestration as part of your core payment stack.",
   },
   {
-    question: "Is Scale available for custom pricing?",
+    question: "What happens when I request a plan?",
     answer:
-      "Yes. Scale is positioned for custom commercial arrangements and higher-touch support for larger merchants or more complex payment programs.",
+      "If you choose Starter or Growth at signup, Stackaura saves that selection as your requested plan. It does not approve a rate, activate the requested plan, or change your billing. Confirm your Stackaura rate before going live.",
   },
   {
-    question: "Can I switch plans later?",
+    question: "How do I request Scale?",
     answer:
-      "Yes. You can start with a simpler plan and move into Growth or Scale as your payment volume, routing needs, and operational complexity increase.",
+      "Scale is available through sales, not self-serve signup. Talk to sales about the capabilities you need and the terms that apply to your business.",
   },
 ] as const;
 
@@ -113,22 +102,10 @@ function FeatureStatus({ value }: { value: string }) {
     );
   }
 
-  if (value === "Not included" || value === "No") {
+  if (value === "Not included") {
     return (
       <span className={siteProductStatusPillClass("muted")}>{value}</span>
     );
-  }
-
-  if (
-    value === "Priority growth support" ||
-    value === "Volume review" ||
-    value === "Yes"
-  ) {
-    return <span className={siteProductStatusPillClass("violet")}>{value}</span>;
-  }
-
-  if (value === "Custom / enterprise") {
-    return <span className={siteProductStatusPillClass("warning")}>{value}</span>;
   }
 
   return <span className="text-sm font-medium text-[#425466]">{value}</span>;
@@ -193,18 +170,18 @@ export default async function PricingPage() {
                 </div>
 
                 <h1 className="mt-6 max-w-4xl text-4xl font-semibold leading-[1.1] text-white sm:text-5xl lg:text-[58px]">
-                  Simple, transparent pricing for intelligent payments.
+                  Compare payment plans and request pricing.
                 </h1>
 
                 <p className="mt-5 max-w-2xl text-base leading-8 text-[#c9d5d2] sm:text-lg">
-                  Choose the Stackaura plan that fits your business. Start with
-                  unified checkout and grow into smart routing, fallback, and
-                  payment recovery.
+                  Start with hosted checkout, a unified API, and automatic
+                  routing. Move to Growth when you need manual gateway selection
+                  and fallback, or talk to sales about Scale.
                 </p>
 
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                  <Link href="/signup" className="inline-flex min-h-12 items-center justify-center rounded-[5px] bg-[#c5f273] px-5 py-3 text-sm font-bold text-[#0d1b20] transition hover:bg-[#dcfaa2]">
-                    Start accepting payments
+                  <Link href="#plans" className="inline-flex min-h-12 items-center justify-center rounded-[5px] bg-[#c5f273] px-5 py-3 text-sm font-bold text-[#0d1b20] transition hover:bg-[#dcfaa2]">
+                    Compare plans
                   </Link>
                   <ContactSalesLink
                     className="inline-flex min-h-12 items-center justify-center rounded-[5px] border border-[#b9cbc3] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#254a45]"
@@ -248,7 +225,7 @@ export default async function PricingPage() {
                           </div>
                         </div>
                         <span className={siteProductStatusPillClass("success")}>
-                          Active
+                          Included
                         </span>
                       </div>
                       <div className="flex items-center justify-between rounded-[22px] border border-slate-200 bg-slate-50 px-4 py-3">
@@ -309,13 +286,18 @@ export default async function PricingPage() {
           </div>
         </section>
 
-        <section className={cn(sectionClass, "py-16 sm:py-20")}>
+        <section id="plans" className={cn(sectionClass, "scroll-mt-20 py-16 sm:py-20")}>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-3xl">
               <div className={publicSectionLabelClass}>Plans</div>
               <h2 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-[#0a2540] sm:text-5xl">
-                Pricing aligned to how your payment stack grows
+                What’s included in each plan
               </h2>
+              <p className="mt-4 max-w-[62ch] text-base leading-7 text-[#425466]">
+                Request Starter or Growth at signup, or speak to sales about
+                Scale. A request does not approve a rate, activate your plan, or
+                change your billing. Payment provider fees are separate.
+              </p>
             </div>
           </div>
 
@@ -598,8 +580,8 @@ export default async function PricingPage() {
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row">
-                <Link href="/signup" className={sitePrimaryButtonClass}>
-                  Start accepting payments
+                <Link href="#plans" className={sitePrimaryButtonClass}>
+                  Compare plans
                 </Link>
                 <ContactSalesLink
                   className={siteSecondaryButtonClass}
