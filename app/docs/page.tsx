@@ -54,9 +54,15 @@ export default function DocsPage() {
           <div className="text-xs font-bold uppercase tracking-[0.12em] text-[#c5f273]">
             Quick start
           </div>
+          <p className="mt-3 text-sm leading-6 text-[#dce9e2]">
+            In Merchant Console → API keys, copy a Stackaura merchant key for
+            the environment you&apos;re calling: <code>ck_live_</code> for live
+            or <code>ck_test_</code> for test. Do not use a payment provider
+            credential here.
+          </p>
           <pre className="mt-4 overflow-x-auto text-sm leading-7 text-[#dce9e2]">
 {`curl -X POST https://api.stackaura.co.za/v1/payments \\
-  -H "Authorization: Bearer sk_live_..." \\
+  -H "Authorization: Bearer ck_live_..." \\
   -H "Content-Type: application/json" \\
   -d '{
     "amountCents": 9900,
@@ -64,6 +70,18 @@ export default function DocsPage() {
     "reference": "ORDER-123"
   }'`}
           </pre>
+          <div className="mt-6 border-t border-white/15 pt-4">
+            <h2 className="text-sm font-semibold text-[#dce9e2]">Check a test key without creating a payment</h2>
+            <p className="mt-2 text-sm leading-6 text-[#dce9e2]">
+              Use a <code>ck_test_</code> key and the HTTPS test API base URL provided for your
+              workspace. If you don&apos;t have a test URL, ask Stackaura support before running
+              this example. This request lists up to one payment and does not create or charge one.
+            </p>
+            <pre className="mt-3 overflow-x-auto text-sm leading-7 text-[#dce9e2]">
+              {`curl --fail-with-body "https://YOUR-STACKAURA-TEST-HOST/v1/payments?limit=1" \\
+  -H "Authorization: Bearer ck_test_REPLACE_WITH_YOUR_TEST_KEY"`}
+            </pre>
+          </div>
         </div>
       }
     >
