@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import FooterReveal from "./footer-reveal";
+import SocialLinks from "./social-links";
 
 const sections = [
   { title: "Product", links: [["Pricing", "/pricing"], ["Docs", "/docs"], ["Integrations", "/integrations"], ["Dashboard", "/dashboard"]] },
@@ -41,9 +42,7 @@ export default function SiteFooter() {
             <Link href="/privacy" className="hover:text-white">Privacy</Link>
             <Link href="/terms" className="hover:text-white">Terms</Link>
             <Link href="/contact" className="hover:text-white">Contact</Link>
-            <a href="https://www.instagram.com/stackaura/" target="_blank" rel="noopener noreferrer" className="hover:text-white">Instagram</a>
-            <a href="https://www.facebook.com/profile.php?id=61579471440722" target="_blank" rel="noopener noreferrer" className="hover:text-white">Facebook</a>
-            <a href="https://x.com/Stackaura_" target="_blank" rel="noopener noreferrer" className="hover:text-white">X</a>
+            <SocialLinks />
           </div>
         </div>
       </FooterReveal>
