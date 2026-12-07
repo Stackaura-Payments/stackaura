@@ -2,6 +2,7 @@
 
 import { sendGAEvent } from "@next/third-parties/google";
 import { GA_MEASUREMENT_ID } from "./google-analytics-config";
+import { hasCookieConsent } from "./cookie-consent";
 
 type GoogleAnalyticsWindow = Window & {
   dataLayer?: unknown[];
@@ -39,7 +40,7 @@ export type ContactSalesAnalyticsEventParams = GoogleAnalyticsEventParams & {
 };
 
 function canTrack() {
-  return typeof window !== "undefined" && Boolean(GA_MEASUREMENT_ID);
+  return typeof window !== "undefined" && Boolean(GA_MEASUREMENT_ID) && hasCookieConsent("analytics");
 }
 
 function getAnalyticsWindow(): GoogleAnalyticsWindow | null {

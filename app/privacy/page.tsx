@@ -8,6 +8,10 @@ import {
 
 const sections = [
   {
+    title: "Cookies and your choices",
+    body: "Essential cookies support sign-in, security and payment flows. Optional Google Analytics and Meta Pixel tracking loads only after you enable the relevant category. Choose Essential only, Accept all or Customize in the cookie banner. Reopen Cookie settings in the footer to change or withdraw permission. Your preference is stored locally in this browser for 180 days; withdrawing permission reloads the page and removes accessible analytics or marketing cookies for the disabled categories.",
+  },
+  {
     title: "Information we collect",
     body: "We may collect contact information, account information, technical usage data, and service-related information required to operate and secure our platform.",
   },

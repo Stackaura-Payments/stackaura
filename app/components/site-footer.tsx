@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import FooterReveal from "./footer-reveal";
 import SocialLinks from "./social-links";
+import { CookieSettingsButton } from "./cookie-consent";
 
 const sections = [
   { title: "Product", links: [["Pricing", "/pricing"], ["Docs", "/docs"], ["Integrations", "/integrations"], ["Dashboard", "/dashboard"]] },
@@ -42,6 +43,7 @@ export default function SiteFooter() {
             <Link href="/privacy" className="hover:text-white">Privacy</Link>
             <Link href="/terms" className="hover:text-white">Terms</Link>
             <Link href="/contact" className="hover:text-white">Contact</Link>
+            <CookieSettingsButton />
             <SocialLinks />
           </div>
         </div>
