@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { cn } from "../../components/stackaura-ui";
 import {
@@ -83,6 +84,20 @@ function MetricCard({
       <div className="mt-2 break-words text-2xl font-semibold tabular-nums">{value}</div>
       <p className="console-muted mt-1 text-sm leading-5">{detail}</p>
     </div>
+  );
+}
+
+function ReportSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="console-panel group">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded px-4 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-[var(--console-accent)] [&::-webkit-details-marker]:hidden">
+        {title}
+        <span aria-hidden="true" className="console-muted group-open:rotate-180">⌄</span>
+      </summary>
+      <div className="space-y-4 border-t border-[var(--console-border)] p-3 sm:p-4">
+        {children}
+      </div>
+    </details>
   );
 }
 
@@ -709,259 +724,272 @@ export default async function AdminOverviewPage() {
         </p>
       </header>
 
-      {[
-        { title: "Revenue", metrics: topMetrics },
-        { title: "Payment activity", metrics: secondaryMetrics },
-        { title: "Merchants", metrics: businessMetrics },
-      ].map(({ title, metrics }) => (
-        <section key={title} className="mt-5 space-y-2">
-          <h2 className="text-base font-semibold">{title}</h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {metrics.map((metric) => <MetricCard key={metric.label} {...metric} />)}
+      <section aria-label="Key metrics" className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[topMetrics[0], topMetrics[1], secondaryMetrics[2], businessMetrics[0]].map((metric) => (
+          <MetricCard key={metric.label} {...metric} />
+        ))}
+      </section>
+
+      <section aria-labelledby="reports-heading" className="mt-6 space-y-3">
+        <h2 id="reports-heading" className="text-base font-semibold">Reports</h2>
+        <ReportSection title="Revenue and fees">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[...topMetrics.slice(2), businessMetrics[3]].map((metric) => (
+              <MetricCard key={metric.label} {...metric} />
+            ))}
           </div>
-        </section>
-      ))}
+          <section className="grid gap-4">
+            <MiniTrendChart
+              title="Revenue over time"
+              description="Daily Stackaura fee earned from successful payments over the last 14 days."
+              data={overview.revenue.revenueOverTime}
+              valueKey="stackauraFeeCents"
+              valueFormatter={formatShortCurrencyFromCents}
 
-      <section className="mt-8 grid gap-4 xl:grid-cols-[1.25fr_0.95fr]">
-        <MiniTrendChart
-          title="Revenue over time"
-          description="Daily Stackaura fee earned from successful payments over the last 14 days."
-          data={overview.revenue.revenueOverTime}
-          valueKey="stackauraFeeCents"
-          valueFormatter={formatShortCurrencyFromCents}
+            />
+          </section>
+          <section className="grid gap-4 xl:grid-cols-2">
+            <RevenueByMerchantPanel
+              title="Top merchants by volume"
+              description="Successful processed volume ranked across merchants."
+              items={overview.revenue.revenueByMerchant}
+              metricKey="grossVolumeCents"
+            />
+            <RevenueByMerchantPanel
+              title="Top merchants by Stackaura fee"
+              description="Merchants currently generating the most stored Stackaura fee revenue."
+              items={overview.revenue.revenueByMerchant.slice().sort((a, b) => b.stackauraFeeCents - a.stackauraFeeCents)}
+              metricKey="stackauraFeeCents"
+            />
+          </section>
+          <section className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
+            <FeeBearingPaymentTable payments={overview.revenue.recentFeeBearingPayments} />
+            <div className="console-panel min-w-0 p-6">
+              <h2 className="text-base font-semibold">Revenue by gateway</h2>
+              <p className="console-muted mt-3 text-sm">
+                Fee-earned and processed volume by final successful gateway.
+              </p>
 
-        />
-        <FunnelPanel funnel={overview.funnel} />
-      </section>
-
-      <section className="mt-4 grid gap-4 xl:grid-cols-[1.55fr_0.95fr]">
-        <MiniTrendChart
-          title="Payments over time"
-          description="Daily payment outcomes over the last 14 days."
-          data={overview.payments.paymentsOverTime}
-          valueKey="total"
-
-        />
-        <MiniTrendChart
-          title="Merchant growth"
-          description="Daily merchant signups over the last 14 days."
-          data={overview.business.signupTrend}
-          valueKey="count"
-
-        />
-      </section>
-
-      <section className="mt-4 grid gap-4 xl:grid-cols-[0.95fr_1.55fr]">
-        <GatewayUsagePanel data={overview.payments.gatewayUsage} />
-        <RecentOutcomeTable outcomes={overview.payments.recentOutcomes} />
-      </section>
-
-      <section className="mt-4 grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
-        <GatewayHealthPanel data={overview.gatewayHealth.byGateway} />
-        <IssueList
-          title="Recent gateway incidents"
-          description="Latest failed and cancelled outcomes grouped from real payment records."
-          issues={overview.gatewayHealth.recentIncidents.map((issue) => ({
-            key: `${issue.reference}-${issue.createdAt}`,
-            title: issue.reference,
-            merchantName: issue.merchantName,
-            status: issue.status,
-            detail: `${issue.gatewayLabel} · ${issue.routeSummary}`,
-            createdAt: issue.createdAt,
-          }))}
-        />
-      </section>
-
-      <section className="mt-4 grid gap-4 xl:grid-cols-2">
-        <RevenueByMerchantPanel
-          title="Top merchants by volume"
-          description="Successful processed volume ranked across merchants."
-          items={overview.revenue.revenueByMerchant}
-          metricKey="grossVolumeCents"
-        />
-        <RevenueByMerchantPanel
-          title="Top merchants by Stackaura fee"
-          description="Merchants currently generating the most stored Stackaura fee revenue."
-          items={overview.revenue.revenueByMerchant.slice().sort((a, b) => b.stackauraFeeCents - a.stackauraFeeCents)}
-          metricKey="stackauraFeeCents"
-        />
-      </section>
-
-      <section className="mt-4 grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
-        <FeeBearingPaymentTable payments={overview.revenue.recentFeeBearingPayments} />
-        <div className="console-panel min-w-0 p-6">
-          <h2 className="text-base font-semibold">Revenue by gateway</h2>
-          <p className="console-muted mt-3 text-sm">
-            Fee-earned and processed volume by final successful gateway.
-          </p>
-
-          <div className="mt-6 space-y-4">
-            {overview.revenue.revenueByGateway.length === 0 ? (
-              <EmptyState message="No successful gateway revenue data yet." />
-            ) : (
-              overview.revenue.revenueByGateway.map((gateway) => (
-                <div key={gateway.gateway} className="console-inset min-w-0 p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <div className="text-base font-semibold text-[var(--console-text)]">{gateway.label}</div>
-                      <div className="text-sm console-muted">
-                        {formatNumber(gateway.paymentCount)} payments
+              <div className="mt-6 space-y-4">
+                {overview.revenue.revenueByGateway.length === 0 ? (
+                  <EmptyState message="No successful gateway revenue data yet." />
+                ) : (
+                  overview.revenue.revenueByGateway.map((gateway) => (
+                    <div key={gateway.gateway} className="console-inset min-w-0 p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-base font-semibold text-[var(--console-text)]">{gateway.label}</div>
+                          <div className="text-sm console-muted">
+                            {formatNumber(gateway.paymentCount)} payments
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-sm font-semibold text-[var(--console-text)]">
+                            {formatCurrencyFromCents(gateway.grossVolumeCents)}
+                          </div>
+                          <div className="text-xs uppercase console-muted">
+                            Gross volume
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-4 grid gap-3 md:grid-cols-2">
+                        <div>
+                          <div className="text-xs uppercase console-muted">Stackaura fee</div>
+                          <div className="mt-1 text-lg font-semibold text-[var(--console-text)]">
+                            {formatCurrencyFromCents(gateway.stackauraFeeCents)}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-xs uppercase console-muted">Provider fees</div>
+                          <div className="mt-1 text-lg font-semibold text-[var(--console-text)]">
+                            {gateway.providerFeeObservedCents === null
+                              ? "Unavailable"
+                              : formatCurrencyFromCents(gateway.providerFeeObservedCents)}
+                          </div>
+                        </div>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="text-sm font-semibold text-[var(--console-text)]">
-                        {formatCurrencyFromCents(gateway.grossVolumeCents)}
-                      </div>
-                      <div className="text-xs uppercase console-muted">
-                        Gross volume
-                      </div>
-                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </section>
+        </ReportSection>
+        <ReportSection title="Payments and routing">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[...secondaryMetrics.slice(0, 2), secondaryMetrics[3]].map((metric) => (
+              <MetricCard key={metric.label} {...metric} />
+            ))}
+          </div>
+          <section className="grid gap-4 xl:grid-cols-[1.55fr_0.95fr]">
+            <MiniTrendChart
+              title="Payments over time"
+              description="Daily payment outcomes over the last 14 days."
+              data={overview.payments.paymentsOverTime}
+              valueKey="total"
+
+            />
+            <FunnelPanel funnel={overview.funnel} />
+          </section>
+          <section className="grid gap-4 xl:grid-cols-[0.95fr_1.55fr]">
+            <GatewayUsagePanel data={overview.payments.gatewayUsage} />
+            <RecentOutcomeTable outcomes={overview.payments.recentOutcomes} />
+          </section>
+        </ReportSection>
+        <ReportSection title="Merchant growth">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {businessMetrics.slice(1, 3).map((metric) => (
+              <MetricCard key={metric.label} {...metric} />
+            ))}
+          </div>
+          <MiniTrendChart
+            title="Merchant growth"
+            description="Daily merchant signups over the last 14 days."
+            data={overview.business.signupTrend}
+            valueKey="count"
+
+          />
+        </ReportSection>
+        <ReportSection title="Gateway health and operational issues">
+          <section className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
+            <GatewayHealthPanel data={overview.gatewayHealth.byGateway} />
+            <IssueList
+              title="Recent gateway incidents"
+              description="Latest failed and cancelled outcomes grouped from real payment records."
+              issues={overview.gatewayHealth.recentIncidents.map((issue) => ({
+                key: `${issue.reference}-${issue.createdAt}`,
+                title: issue.reference,
+                merchantName: issue.merchantName,
+                status: issue.status,
+                detail: `${issue.gatewayLabel} · ${issue.routeSummary}`,
+                createdAt: issue.createdAt,
+              }))}
+            />
+          </section>
+          <section className="grid gap-4 xl:grid-cols-3">
+            <IssueList
+              title="Recent operational issues"
+              description="Latest cross-platform problems spanning payments, webhooks, and support."
+              issues={overview.operations.recentIssues.map((issue) => ({
+                key: `${issue.kind}-${issue.title}-${issue.createdAt}`,
+                title: issue.title,
+                merchantName: issue.merchantName,
+                status: issue.status,
+                detail: issue.detail,
+                createdAt: issue.createdAt,
+              }))}
+            />
+
+            <IssueList
+              title="Recent payment errors"
+              description="Latest failed payment outcomes and their routing summaries."
+              issues={overview.payments.recentErrors.map((issue) => ({
+                key: `${issue.reference}-${issue.createdAt}`,
+                title: issue.reference,
+                merchantName: issue.merchantName,
+                status: issue.status,
+                detail: issue.routeSummary,
+                createdAt: issue.createdAt,
+              }))}
+            />
+
+            <div className="console-panel min-w-0 p-6">
+              <h2 className="text-base font-semibold">Support and webhook health</h2>
+              <p className="console-muted mt-3 text-sm">
+                Operational queues and recent human handoff activity.
+              </p>
+
+              <div className="mt-6 grid gap-3">
+                <div className="console-inset min-w-0 p-4">
+                  <div className="text-sm font-medium uppercase console-muted">
+                    Support conversations
                   </div>
-                  <div className="mt-4 grid gap-3 md:grid-cols-2">
-                    <div>
-                      <div className="text-xs uppercase console-muted">Stackaura fee</div>
-                      <div className="mt-1 text-lg font-semibold text-[var(--console-text)]">
-                        {formatCurrencyFromCents(gateway.stackauraFeeCents)}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs uppercase console-muted">Provider fees</div>
-                      <div className="mt-1 text-lg font-semibold text-[var(--console-text)]">
-                        {gateway.providerFeeObservedCents === null
-                          ? "Unavailable"
-                          : formatCurrencyFromCents(gateway.providerFeeObservedCents)}
-                      </div>
-                    </div>
+                  <div className="mt-2 text-3xl font-semibold tracking-tight text-[var(--console-text)]">
+                    {formatNumber(overview.operations.support.conversationCount)}
                   </div>
                 </div>
-              ))
-            )}
-          </div>
-        </div>
-      </section>
 
-      <section className="mt-4 grid gap-4 xl:grid-cols-3">
-        <IssueList
-          title="Recent operational issues"
-          description="Latest cross-platform problems spanning payments, webhooks, and support."
-          issues={overview.operations.recentIssues.map((issue) => ({
-            key: `${issue.kind}-${issue.title}-${issue.createdAt}`,
-            title: issue.title,
-            merchantName: issue.merchantName,
-            status: issue.status,
-            detail: issue.detail,
-            createdAt: issue.createdAt,
-          }))}
-        />
+                <div className="console-inset min-w-0 p-4">
+                  <div className="text-sm font-medium uppercase console-muted">
+                    Support escalations
+                  </div>
+                  <div className="mt-2 text-3xl font-semibold tracking-tight text-[var(--console-text)]">
+                    {formatNumber(overview.operations.support.escalationCount)}
+                  </div>
+                </div>
 
-        <IssueList
-          title="Recent payment errors"
-          description="Latest failed payment outcomes and their routing summaries."
-          issues={overview.payments.recentErrors.map((issue) => ({
-            key: `${issue.reference}-${issue.createdAt}`,
-            title: issue.reference,
-            merchantName: issue.merchantName,
-            status: issue.status,
-            detail: issue.routeSummary,
-            createdAt: issue.createdAt,
-          }))}
-        />
-
-        <div className="console-panel min-w-0 p-6">
-          <h2 className="text-base font-semibold">Support and webhook health</h2>
-          <p className="console-muted mt-3 text-sm">
-            Operational queues and recent human handoff activity.
-          </p>
-
-          <div className="mt-6 grid gap-3">
-            <div className="console-inset min-w-0 p-4">
-              <div className="text-sm font-medium uppercase console-muted">
-                Support conversations
-              </div>
-              <div className="mt-2 text-3xl font-semibold tracking-tight text-[var(--console-text)]">
-                {formatNumber(overview.operations.support.conversationCount)}
-              </div>
-            </div>
-
-            <div className="console-inset min-w-0 p-4">
-              <div className="text-sm font-medium uppercase console-muted">
-                Support escalations
-              </div>
-              <div className="mt-2 text-3xl font-semibold tracking-tight text-[var(--console-text)]">
-                {formatNumber(overview.operations.support.escalationCount)}
-              </div>
-            </div>
-
-            <div className="console-inset min-w-0 p-4">
-              <div className="text-sm font-medium uppercase console-muted">
-                Latest escalations
-              </div>
-              <div className="mt-4 space-y-3">
-                {overview.operations.support.recentEscalations.length === 0 ? (
-                  <div className="text-sm console-muted">No support escalations yet.</div>
-                ) : (
-                  overview.operations.support.recentEscalations.map((escalation) => (
-                    <div key={escalation.id} className="rounded-[20px] border border-white/44 bg-[var(--console-inset)] px-4 py-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <div className="font-semibold text-[var(--console-text)]">{escalation.merchantName}</div>
-                          <div className="mt-1 text-sm console-muted">{escalation.conversationTitle}</div>
+                <div className="console-inset min-w-0 p-4">
+                  <div className="text-sm font-medium uppercase console-muted">
+                    Latest escalations
+                  </div>
+                  <div className="mt-4 space-y-3">
+                    {overview.operations.support.recentEscalations.length === 0 ? (
+                      <div className="text-sm console-muted">No support escalations yet.</div>
+                    ) : (
+                      overview.operations.support.recentEscalations.map((escalation) => (
+                        <div key={escalation.id} className="rounded-[20px] border border-white/44 bg-[var(--console-inset)] px-4 py-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <div className="font-semibold text-[var(--console-text)]">{escalation.merchantName}</div>
+                              <div className="mt-1 text-sm console-muted">{escalation.conversationTitle}</div>
+                            </div>
+                            {renderStatusPill(escalation.status)}
+                          </div>
+                          <div className="mt-3 text-sm leading-6 console-muted">{escalation.reason}</div>
+                          <div className="mt-3 text-xs uppercase console-muted">
+                            {formatDateTime(escalation.createdAt)}
+                          </div>
                         </div>
-                        {renderStatusPill(escalation.status)}
-                      </div>
-                      <div className="mt-3 text-sm leading-6 console-muted">{escalation.reason}</div>
-                      <div className="mt-3 text-xs uppercase console-muted">
-                        {formatDateTime(escalation.createdAt)}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
+                      ))
+                    )}
+                  </div>
+                </div>
 
-            <div className="console-inset min-w-0 p-4">
-              <div className="text-sm font-medium uppercase console-muted">
-                Recent webhook issues
-              </div>
-              <div className="mt-4 space-y-3">
-                {overview.operations.webhookIssues.recent.length === 0 ? (
-                  <div className="text-sm console-muted">No webhook delivery issues yet.</div>
-                ) : (
-                  overview.operations.webhookIssues.recent.map((issue) => (
-                    <div key={issue.id} className="rounded-[20px] border border-white/44 bg-[var(--console-inset)] px-4 py-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <div className="font-semibold text-[var(--console-text)]">{issue.merchantName}</div>
-                          <div className="mt-1 text-sm console-muted">{issue.event}</div>
+                <div className="console-inset min-w-0 p-4">
+                  <div className="text-sm font-medium uppercase console-muted">
+                    Recent webhook issues
+                  </div>
+                  <div className="mt-4 space-y-3">
+                    {overview.operations.webhookIssues.recent.length === 0 ? (
+                      <div className="text-sm console-muted">No webhook delivery issues yet.</div>
+                    ) : (
+                      overview.operations.webhookIssues.recent.map((issue) => (
+                        <div key={issue.id} className="rounded-[20px] border border-white/44 bg-[var(--console-inset)] px-4 py-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <div className="font-semibold text-[var(--console-text)]">{issue.merchantName}</div>
+                              <div className="mt-1 text-sm console-muted">{issue.event}</div>
+                            </div>
+                            {renderStatusPill(issue.status)}
+                          </div>
+                          <div className="mt-3 text-sm leading-6 console-muted">
+                            {issue.lastError ?? "Delivery issue recorded without an error message."}
+                          </div>
+                          <div className="mt-3 text-xs uppercase console-muted">
+                            {formatDateTime(issue.updatedAt)} · {formatNumber(issue.attempts)} attempts
+                          </div>
                         </div>
-                        {renderStatusPill(issue.status)}
-                      </div>
-                      <div className="mt-3 text-sm leading-6 console-muted">
-                        {issue.lastError ?? "Delivery issue recorded without an error message."}
-                      </div>
-                      <div className="mt-3 text-xs uppercase console-muted">
-                        {formatDateTime(issue.updatedAt)} · {formatNumber(issue.attempts)} attempts
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
+                      ))
+                    )}
+                  </div>
+                </div>
 
-            <div className="console-inset min-w-0 p-4">
-              <div className="text-sm font-medium uppercase console-muted">
-                Data notes
+                <div className="console-inset min-w-0 p-4">
+                  <div className="text-sm font-medium uppercase console-muted">
+                    Data notes
+                  </div>
+                  <ul className="mt-4 space-y-3 text-sm leading-6 console-muted">
+                    <li>{overview.dataNotes.successRate}</li>
+                    <li>{overview.dataNotes.failoverCount}</li>
+                    <li>{overview.dataNotes.gatewayUsage}</li>
+                    <li>{overview.gatewayHealth.dataNotes.webhookIssuesByGateway}</li>
+                    <li>{overview.gatewayHealth.dataNotes.avgResolutionTime}</li>
+                  </ul>
+                </div>
               </div>
-              <ul className="mt-4 space-y-3 text-sm leading-6 console-muted">
-                <li>{overview.dataNotes.successRate}</li>
-                <li>{overview.dataNotes.failoverCount}</li>
-                <li>{overview.dataNotes.gatewayUsage}</li>
-                <li>{overview.gatewayHealth.dataNotes.webhookIssuesByGateway}</li>
-                <li>{overview.gatewayHealth.dataNotes.avgResolutionTime}</li>
-              </ul>
             </div>
-          </div>
-        </div>
+          </section>
+        </ReportSection>
       </section>
     </main>
   );
