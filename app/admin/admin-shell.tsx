@@ -18,6 +18,7 @@ import {
 
 const navItems = [
   { href: "/admin/overview", label: "Overview" },
+  { href: "/admin/business-verification", label: "Business verification" },
   { href: "/dashboard", label: "Merchant dashboard" },
   { href: "/", label: "Website" },
 ];
