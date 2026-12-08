@@ -111,20 +111,24 @@ export default function BusinessVerificationReviewPage() {
     }
   }
 
-  const button =
-    "min-h-11 rounded-xl border border-[#617e75] px-3 py-2 font-semibold hover:bg-[#e3eee8] disabled:opacity-50";
+  const button = "console-button console-button-secondary";
   return (
-    <section className="mx-auto max-w-7xl space-y-5 px-4 py-6 text-[#102b24] sm:px-6">
-      <div className="rounded-2xl border border-[#9ab6aa] bg-white p-5">
-        <h1 className="text-2xl font-bold">Business verification</h1>
-        <p className="mt-2 text-sm">
-          Review submitted business details and record your decision. Live
-          payments also require approved owner identity verification.
-        </p>
-        <label className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-          Queue
+    <main className="mx-auto max-w-7xl space-y-4 px-4 py-6 sm:px-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">Business verification</h1>
+          <p className="console-muted mt-1 text-sm">
+            Live API keys and payments require approved business and owner
+            identity verification.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="verification-queue" className="console-muted text-sm">
+            Queue
+          </label>
           <select
-            className={button}
+            id="verification-queue"
+            className="console-input max-w-40"
             disabled={saving}
             value={status}
             onChange={(event) => changeQueue(event.target.value as Status, 0)}
@@ -143,74 +147,98 @@ export default function BusinessVerificationReviewPage() {
           >
             Refresh
           </button>
-        </label>
-      </div>
+        </div>
+      </header>
       {message && (
-        <p role="status" className="rounded-xl bg-[#e3eee8] p-3">
+        <p
+          role="status"
+          className="console-inset p-3 text-sm text-[var(--console-positive)]"
+        >
           {message}
         </p>
       )}
       {error && (
-        <p role="alert" className="rounded-xl bg-[#fff0ed] p-3 text-[#882d21]">
+        <p
+          role="alert"
+          className="console-inset p-3 text-sm text-[var(--console-warning)]"
+        >
           {error}
         </p>
       )}
-      {!queue && !error && <p role="status">Loading queue…</p>}
-      {queue && !queue.profiles.length && <p>No businesses in this queue.</p>}
+      {!queue && !error && (
+        <p role="status" className="console-muted text-sm">
+          Loading queue…
+        </p>
+      )}
+      {queue && !queue.profiles.length && (
+        <p className="console-panel console-muted p-5 text-sm">
+          No businesses in this queue.
+        </p>
+      )}
       <div className="grid gap-3">
         {queue?.profiles.map((profile) => (
           <article
             key={profile.merchantId}
-            className="rounded-2xl border border-[#9ab6aa] bg-white p-5"
+            className="console-panel p-4 sm:p-5"
           >
-            <h2 className="break-words text-lg font-bold">
-              {profile.legalName}
-            </h2>
-            <p className="mt-1 text-sm">
-              {profile.registrationNumber} · {profile.country} ·{" "}
-              {statuses[profile.status]}
-            </p>
-            <dl className="my-3 grid gap-2 text-sm sm:grid-cols-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="break-words text-lg font-semibold">
+                  {profile.legalName}
+                </h2>
+                <p className="console-muted mt-1 text-sm">
+                  {profile.registrationNumber} · {profile.country}
+                </p>
+              </div>
+              <span
+                className={`console-status ${profile.status === "VERIFIED" ? "console-status-success" : profile.status === "ACTION_REQUIRED" ? "console-status-warning" : ""}`}
+              >
+                {statuses[profile.status]}
+              </span>
+            </div>
+            <dl className="my-4 grid gap-3 border-y border-[var(--console-border)] py-4 text-sm sm:grid-cols-3">
               <div>
-                <dt className="font-semibold">Representative</dt>
+                <dt className="console-muted mb-1">Representative</dt>
                 <dd className="break-words">{profile.representativeName}</dd>
               </div>
               <div>
-                <dt className="font-semibold">Business activity</dt>
+                <dt className="console-muted mb-1">Business activity</dt>
                 <dd className="break-words">{profile.businessActivity}</dd>
               </div>
               <div>
-                <dt className="font-semibold">Business address</dt>
+                <dt className="console-muted mb-1">Business address</dt>
                 <dd className="break-words">{profile.businessAddress}</dd>
               </div>
             </dl>
-            {profile.status !== "ACTION_REQUIRED" && (
-              <button
-                className={button}
-                type="button"
-                disabled={saving}
-                onClick={() => {
-                  setSelection(profile);
-                  setReason("");
-                  setDecision(
-                    profile.status === "VERIFIED"
-                      ? "ACTION_REQUIRED"
-                      : "VERIFIED",
-                  );
-                }}
-              >
-                Review {profile.legalName}
-              </button>
-            )}
+            {profile.status !== "ACTION_REQUIRED" &&
+              selection?.merchantId !== profile.merchantId && (
+                <button
+                  className={button}
+                  type="button"
+                  disabled={saving}
+                  aria-label={`Review ${profile.legalName}`}
+                  onClick={() => {
+                    setSelection(profile);
+                    setReason("");
+                    setDecision(
+                      profile.status === "VERIFIED"
+                        ? "ACTION_REQUIRED"
+                        : "VERIFIED",
+                    );
+                  }}
+                >
+                  Review business
+                </button>
+              )}
             {selection?.merchantId === profile.merchantId && (
               <form
                 onSubmit={save}
-                className="mt-4 space-y-3 border-t border-[#9ab6aa] pt-4"
+                className="console-inset max-w-2xl space-y-3 p-4 text-sm"
               >
                 <label className="grid gap-1 font-semibold">
                   Decision
                   <select
-                    className={button}
+                    className="console-input"
                     value={decision}
                     disabled={saving}
                     onChange={(event) =>
@@ -232,7 +260,8 @@ export default function BusinessVerificationReviewPage() {
                 <label className="grid gap-1 font-semibold">
                   Internal review reason
                   <textarea
-                    className="rounded-xl border border-[#617e75] p-3 font-normal"
+                    className="console-input font-normal"
+                    rows={3}
                     value={reason}
                     onChange={(event) => setReason(event.target.value)}
                     required
@@ -241,7 +270,7 @@ export default function BusinessVerificationReviewPage() {
                   />
                 </label>
                 <button
-                  className={button}
+                  className="console-button console-button-primary"
                   disabled={saving || !reason.trim()}
                   type="submit"
                 >
@@ -278,6 +307,6 @@ export default function BusinessVerificationReviewPage() {
           </button>
         </nav>
       )}
-    </section>
+    </main>
   );
 }
