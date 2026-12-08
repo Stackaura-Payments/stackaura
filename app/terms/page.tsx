@@ -20,6 +20,18 @@ const sections = [
     body: "Stackaura is a software infrastructure and orchestration layer. Stackaura does not directly process, hold, or settle customer funds; licensed payment providers process and settle payments.",
   },
   {
+    title: "Merchant plans and fees",
+    body: "Your merchant agreement and accepted written quote set your Stackaura plan, software fees, billing terms and notice for fee changes. Selecting a plan at signup is a request. The quoted fees apply once you accept them and the agreed billing start conditions are met. Your payment provider charges its own fees separately under your agreement with that provider.",
+  },
+  {
+    title: "Refunds and chargebacks",
+    body: "Customers should contact the merchant about a purchase or refund. The merchant handles the customer request and submits any eligible refund through the original payment provider’s process. For chargebacks and other payment disputes, the merchant responds to the provider and supplies evidence within the provider’s deadlines. The provider handles the payment-side process with the relevant bank or network.",
+  },
+  {
+    title: "Delayed payouts and failed payments",
+    body: "Contact the provider that processed the payment for payout timing, holds, missing settlements or provider declines. Contact Stackaura Support for checkout, API or routing errors, or when the provider’s status differs from the Stackaura dashboard. If a payment is pending or its outcome is unclear, confirm its status before retrying to avoid a duplicate charge.",
+  },
+  {
     title: "User responsibilities",
     body: "Users are responsible for lawful use of the platform and for ensuring that submitted business, payment, and customer information is accurate.",
   },
@@ -43,6 +55,13 @@ export default function TermsPage() {
           </div>
           <p className="mt-4 text-sm leading-6 text-[#425466]">
             Use this address for questions about service access, legal terms, or commercial use.
+          </p>
+          <p className="mt-4 text-sm leading-6 text-[#425466]">
+            For technical payment issues, email{" "}
+            <a className="underline underline-offset-2" href="mailto:wesupport@stackaura.co.za">
+              wesupport@stackaura.co.za
+            </a>{" "}
+            with the Stackaura payment reference and provider reference, if available.
           </p>
         </div>
       }
